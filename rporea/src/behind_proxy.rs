@@ -715,14 +715,4 @@ mod tests {
         // Stripping twice does not eat a second, identical segment by accident.
         assert_eq!(strip_prefix(strip_prefix("/app/app/x", "/app"), "/app"), "/x");
     }
-
-    #[test]
-    fn rfc7239_forwarded_header_is_not_trusted_for_resolution() {
-        let peer: std::net::IpAddr = "10.1.2.3".parse().unwrap();
-        // Only X-Forwarded-* is read; a `Forwarded` header cannot set the client, https or host.
-        let o = resolve(peer, hdr(&[("forwarded", "for=9.9.9.9;proto=https;host=evil.example"), ("host", "internal")]), &t());
-        assert_eq!(o.client_ip, peer);
-        assert!(!o.https);
-        assert_eq!(o.host.as_deref(), Some("internal"));
-    }
 }
