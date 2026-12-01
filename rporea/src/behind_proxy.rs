@@ -659,6 +659,17 @@ mod tests {
     }
 
     #[test]
+    fn forwarded_host_is_trimmed_and_slash_only_prefix_is_empty() {
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        let o = resolve(peer, hdr(&[("x-forwarded-host", "  app.example , other.example"), ("x-forwarded-prefix", "///")]), &t());
+        assert_eq!(o.host.as_deref(), Some("app.example"));
+        assert_eq!(o.prefix, "");
+        // Spaces around a good prefix are trimmed.
+        let o = resolve(peer, hdr(&[("x-forwarded-prefix", " /app ")]), &t());
+        assert_eq!(o.prefix, "/app");
+    }
+
+    #[test]
     fn single_trusted_xff_entry_and_leading_comma_list() {
         let peer: IpAddr = "127.0.0.1".parse().unwrap();
         // The only hop is itself a trusted proxy: nothing untrusted to pick, so that hop is the client.

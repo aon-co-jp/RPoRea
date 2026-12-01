@@ -995,3 +995,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-01 behind_proxy の試験を追加 / behind_proxy test added
 - **日本語**: 信頼プロキシ1つだけの `X-Forwarded-For` と、先頭が空の値の試験を追加(動作変更なし、37件成功)。未了: `Forwarded`(RFC 7239)未対応。
 - **English**: Added a test for an `X-Forwarded-For` with a single trusted proxy and one with a leading empty entry (no behavior change, 37 pass). Open: `Forwarded` (RFC 7239) is not supported.
+
+## 2026-12-01 behind_proxy のホスト整形・斜線のみ接頭辞の試験 / Host trimming and slash-only prefix test
+- **日本語**: `X-Forwarded-Host` の空白除去と先頭値の採用、`///` の接頭辞が空になることの試験を追加(動作変更なし、38件成功)。未了: `Forwarded`(RFC 7239)は未実装。
+- **English**: Added a test for trimming and first-value use of `X-Forwarded-Host` and for a `///` prefix becoming empty (no behavior change, 38 pass). Open: `Forwarded` (RFC 7239) is not implemented.
+- AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
