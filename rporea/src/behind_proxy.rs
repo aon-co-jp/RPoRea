@@ -691,4 +691,15 @@ mod tests {
         assert!(c6.contains("2001:db8:1::1".parse().unwrap()));
         assert!(!c6.contains("2001:db9::1".parse().unwrap()));
     }
+
+    #[test]
+    fn root_prefix_slash_is_empty_and_strip_prefix_with_empty_prefix_is_identity() {
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        // "/" is the root mount: it resolves to no prefix at all.
+        let o = resolve(peer, hdr(&[("x-forwarded-prefix", "/")]), &t());
+        assert_eq!(o.prefix, "");
+        // An empty prefix leaves every path untouched, including "/" and a path with a query.
+        assert_eq!(strip_prefix("/", ""), "/");
+        assert_eq!(strip_prefix("/a/b?x=1", ""), "/a/b?x=1");
+    }
 }
