@@ -645,4 +645,16 @@ mod tests {
         assert_eq!(trusted_from_env(), Err("nope".to_string()));
         std::env::remove_var(TRUSTED_ENV);
     }
+
+    #[test]
+    fn rfc7239_forwarded_header_is_not_trusted_for_origin() {
+        // Only the X-Forwarded-* family is read; a standard `Forwarded` header changes nothing,
+        // even from a trusted proxy (the middleware strips it before the app sees it).
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        let o = resolve(peer, hdr(&[("forwarded", "for=9.9.9.9;proto=https;host=evil.example"), ("host", "app.example")]), &t());
+        assert_eq!(o.client_ip, peer);
+        assert!(!o.https);
+        assert_eq!(o.host.as_deref(), Some("app.example"));
+        assert_eq!(o.prefix, "");
+    }
 }
