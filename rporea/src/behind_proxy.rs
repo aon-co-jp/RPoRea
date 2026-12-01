@@ -657,4 +657,15 @@ mod tests {
         assert_eq!(o.host.as_deref(), Some("app.example"));
         assert_eq!(o.prefix, "");
     }
+
+    #[test]
+    fn single_trusted_xff_entry_and_leading_comma_list() {
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        // The only hop is itself a trusted proxy: nothing untrusted to pick, so that hop is the client.
+        let o = resolve(peer, hdr(&[("x-forwarded-for", "10.1.2.3")]), &t());
+        assert_eq!(o.client_ip, "10.1.2.3".parse::<IpAddr>().unwrap());
+        // A leading empty entry (", 9.9.9.9") does not hide the real client on its right.
+        let o = resolve(peer, hdr(&[("x-forwarded-for", ", 9.9.9.9")]), &t());
+        assert_eq!(o.client_ip, "9.9.9.9".parse::<IpAddr>().unwrap());
+    }
 }
