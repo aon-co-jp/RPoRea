@@ -702,4 +702,17 @@ mod tests {
         assert_eq!(strip_prefix("/", ""), "/");
         assert_eq!(strip_prefix("/a/b?x=1", ""), "/a/b?x=1");
     }
+
+    #[test]
+    fn strip_prefix_ignores_unrelated_paths_and_handles_nested_prefix_and_root() {
+        // A path that does not start with the prefix is returned unchanged.
+        assert_eq!(strip_prefix("/other/x", "/app"), "/other/x");
+        assert_eq!(strip_prefix("/", "/app"), "/");
+        // A nested prefix is stripped as a whole, and only at a segment boundary.
+        assert_eq!(strip_prefix("/a/b/c", "/a/b"), "/c");
+        assert_eq!(strip_prefix("/a/b", "/a/b"), "/");
+        assert_eq!(strip_prefix("/a/bc", "/a/b"), "/a/bc");
+        // Stripping twice does not eat a second, identical segment by accident.
+        assert_eq!(strip_prefix(strip_prefix("/app/app/x", "/app"), "/app"), "/x");
+    }
 }

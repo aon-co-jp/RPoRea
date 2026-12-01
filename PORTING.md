@@ -1000,3 +1000,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `X-Forwarded-Host` の空白除去と先頭値の採用、`///` の接頭辞が空になることの試験を追加(動作変更なし、38件成功)。未了: `Forwarded`(RFC 7239)は未実装。
 - **English**: Added a test for trimming and first-value use of `X-Forwarded-Host` and for a `///` prefix becoming empty (no behavior change, 38 pass). Open: `Forwarded` (RFC 7239) is not implemented.
 - AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-01 追記: strip_prefix の無関係パス・入れ子接頭辞の試験(自動の小さな保守) / strip_prefix unrelated-path and nested-prefix test (small automated maintenance)
+- **日本語**: `rporea::behind_proxy::strip_prefix` に、接頭辞で始まらないパスはそのまま返ること、入れ子の接頭辞(`/a/b`)は語の境界でだけ切り取ること(`/a/bc` は切らない)、二度適用しても同じ区間を余分に削らないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 40件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test to `rporea::behind_proxy::strip_prefix`: a path that does not start with the prefix is returned unchanged, a nested prefix (`/a/b`) is stripped only at a segment boundary (`/a/bc` is left alone), and applying it twice does not remove an extra identical segment by accident. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 40 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
