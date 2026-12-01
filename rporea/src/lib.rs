@@ -102,6 +102,17 @@ mod proxy_tests {
         let out = call("127.0.0.1", FWD).await;
         assert!(out.contains("client=9.9.9.9 proto=https host=example.com prefix=/app leaked=false"), "{out}");
     }
+
+    /// クライアントが自分で付けた `x-rporea-*` や `Forwarded` は、信頼の有無にかかわらず信じない。
+    const SPOOF_INTERNAL: &str = "x-rporea-client-ip: 1.1.1.1\r\nx-rporea-proto: https\r\nx-rporea-prefix: /evil\r\nforwarded: for=2.2.2.2\r\n";
+
+    #[tokio::test]
+    async fn client_sent_internal_headers_are_overwritten_or_dropped() {
+        let out = call("", SPOOF_INTERNAL).await;
+        assert!(out.contains("client=127.0.0.1 proto=http host=inner prefix=- leaked=false"), "{out}");
+        let out = call("127.0.0.1", SPOOF_INTERNAL).await;
+        assert!(out.contains("client=127.0.0.1 proto=http host=inner prefix=- leaked=false"), "{out}");
+    }
 }
 
 #[cfg(test)]
