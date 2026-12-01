@@ -991,3 +991,7 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: クライアントが自分で付けた `x-rporea-client-ip`・`x-rporea-proto`・`x-rporea-prefix`・`Forwarded` が、信頼プロキシの有無にかかわらず信じられず、実際の接続元(`127.0.0.1`)・http・接頭辞なしになることの、実TCPでの試験を `rporea/src/lib.rs` に足しました(動作変更なし。`cargo test -p rporea --lib proxy_tests` 3件成功)。未了: WebSocket と組み合わせた転送の通し確認の拡張は未着手。
 - **English**: I added a real-TCP test in `rporea/src/lib.rs` showing that a client-sent `x-rporea-client-ip`, `x-rporea-proto`, `x-rporea-prefix` or `Forwarded` header is never believed, whether or not the peer is a trusted proxy; the app still sees the real peer (`127.0.0.1`), plain http and no prefix. No behavior changed. `cargo test -p rporea --lib proxy_tests`: 3 pass. Still open: wider forwarding checks combined with WebSocket are not started.
 - AI-translated and AI-reviewed for native fluency (English); not yet checked by a human native speaker.
+
+## 2026-12-01 behind_proxy の試験を追加 / behind_proxy test added
+- **日本語**: 信頼プロキシ1つだけの `X-Forwarded-For` と、先頭が空の値の試験を追加(動作変更なし、37件成功)。未了: `Forwarded`(RFC 7239)未対応。
+- **English**: Added a test for an `X-Forwarded-For` with a single trusted proxy and one with a leading empty entry (no behavior change, 37 pass). Open: `Forwarded` (RFC 7239) is not supported.
