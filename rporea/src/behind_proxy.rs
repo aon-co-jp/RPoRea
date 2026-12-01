@@ -668,4 +668,16 @@ mod tests {
         let o = resolve(peer, hdr(&[("x-forwarded-for", ", 9.9.9.9")]), &t());
         assert_eq!(o.client_ip, "9.9.9.9".parse::<IpAddr>().unwrap());
     }
+
+    #[test]
+    fn cidr_with_host_bits_set_still_matches_the_whole_network() {
+        // "10.1.2.3/8" is written with host bits; it must still cover all of 10.0.0.0/8 and nothing else.
+        let c = Cidr::parse("10.1.2.3/8").unwrap();
+        assert!(c.contains("10.9.9.9".parse().unwrap()));
+        assert!(c.contains("10.0.0.0".parse().unwrap()));
+        assert!(!c.contains("11.0.0.1".parse().unwrap()));
+        let c6 = Cidr::parse("2001:db8::ffff/32").unwrap();
+        assert!(c6.contains("2001:db8:1::1".parse().unwrap()));
+        assert!(!c6.contains("2001:db9::1".parse().unwrap()));
+    }
 }
