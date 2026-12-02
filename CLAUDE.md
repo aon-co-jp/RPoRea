@@ -1121,3 +1121,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `Cidr::parse` が、先頭ゼロの長さ(`/08` は `/8` と同じ)を受け入れ、`/256`・`/999`・`::1/129` を拒否することの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 46件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test that `Cidr::parse` accepts a leading-zero length (`/08` equals `/8`) and rejects `/256`, `/999` and `::1/129`. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 46 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-02 追記: Apache の X-Forwarded-Server 等が届かない試験(自動の小さな保守) / Apache `X-Forwarded-Server` is dropped test (small automated maintenance)
+- **日本語**: 信頼プロキシ経由でも、Apache が足す `X-Forwarded-Server` や未知の `x-forwarded-port` がアプリに届かず、正しいクライアント・https・ホスト・接頭辞だけが解決されることを、実TCPの試験で確認しました(動作変更なし。`cargo test -p rporea --lib proxy_tests` 4件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: A real-TCP test shows that, even through a trusted proxy, Apache's `X-Forwarded-Server` and an unknown `x-forwarded-port` never reach the app, while the client, https, host and prefix are still resolved correctly. No behavior changed. `cargo test -p rporea --lib proxy_tests`: 4 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
