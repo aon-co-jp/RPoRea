@@ -786,4 +786,15 @@ mod tests {
         assert!(Cidr::parse_list("").unwrap().is_empty());
         assert!(Cidr::parse_list(" , ,").unwrap().is_empty());
     }
+    #[test]
+    fn xff_stops_at_first_untrusted_hop_even_when_trusted_ones_sit_further_left() {
+        let trusted = Cidr::parse_list("10.0.0.0/8").unwrap();
+        let get = |k: &str| match k {
+            "x-forwarded-for" => Some("10.1.1.1, 8.8.8.8, 10.2.2.2".to_string()),
+            _ => None,
+        };
+        let o = resolve("10.9.9.9".parse().unwrap(), get, &trusted);
+        // Walking from the right: 10.2.2.2 is trusted, 8.8.8.8 is not, so it is the client.
+        assert_eq!(o.client_ip, "8.8.8.8".parse::<IpAddr>().unwrap());
+    }
 }
