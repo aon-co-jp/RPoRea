@@ -773,4 +773,17 @@ mod tests {
         assert!(Cidr::parse("10.0.0.0/999").is_none());
         assert!(Cidr::parse("::1/129").is_none());
     }
+    #[test]
+    fn xff_all_hops_trusted_gives_leftmost_and_empty_list_is_ok() {
+        let trusted = Cidr::parse_list("10.0.0.0/8, 192.168.0.0/16").unwrap();
+        let get = |k: &str| match k {
+            "x-forwarded-for" => Some("10.1.1.1, 192.168.1.1, 10.2.2.2".to_string()),
+            _ => None,
+        };
+        let o = resolve("10.9.9.9".parse().unwrap(), get, &trusted);
+        // Every hop is a trusted proxy, so the leftmost entry ends up as the client.
+        assert_eq!(o.client_ip, "10.1.1.1".parse::<IpAddr>().unwrap());
+        assert!(Cidr::parse_list("").unwrap().is_empty());
+        assert!(Cidr::parse_list(" , ,").unwrap().is_empty());
+    }
 }
