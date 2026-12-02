@@ -1107,3 +1107,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-02 追記: 信頼できない接続元の Host と IPv6 クライアントの試験(自動の小さな保守) / Untrusted-peer Host and IPv6 client test (small automated maintenance)
 - **日本語**: `rporea::behind_proxy::resolve` に、信頼できない接続元は自分の `Host` が保たれ `X-Forwarded-Host`・`X-Forwarded-For` は無視されること、信頼プロキシ配下で IPv6 のクライアントが採られることの試験を足しました(動作変更なし)。兄弟リポジトリが欠けた環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し43件成功(`cargo test --workspace` は未実行)。日本語と英語のみ書き、ほかの言語の訳は作っていません(ネイティブ確認前の扱いのまま)。
 - **English**: I added a test to `rporea::behind_proxy::resolve`: an untrusted peer keeps its own `Host` and has `X-Forwarded-Host` and `X-Forwarded-For` ignored, and an IPv6 client is taken behind a trusted proxy. No behavior changed. Sibling repos are missing here, so I ran the pure-logic part alone with `rustc --test` (43 pass); `cargo test --workspace` was not run. Only Japanese and English were written; no other translations were produced (they remain not native-checked).
+
+## 2026-12-02 追記: CIDR の長さは数字だけ(自動の小さな保守) / CIDR length must be digits only (small automated maintenance)
+- **日本語**: `Cidr::parse` が `10.0.0.0/+8` のように `+` 付きの長さを受け入れていた(Rust の `u8::from_str` の仕様)ため、数字だけを許すよう直し、試験を足しました(`cargo test -p rporea --lib behind_proxy` 43件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: `Cidr::parse` accepted a length with a leading `+` such as `10.0.0.0/+8` (how Rust's `u8::from_str` works). It now allows digits only, with a test added. `cargo test -p rporea --lib behind_proxy`: 43 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
