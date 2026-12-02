@@ -13,15 +13,15 @@
 |---|---|---|
 | [`rhtml5`](https://github.com/aon-co-jp/rhtml5) | HTML5 のパーサー/DOM | トークナイザのみ(約 775 行)。DOM 木・レイアウトは未着手 |
 | [`rcss3`](https://github.com/aon-co-jp/rcss3) | CSS3 のパーサー/カスケード/スタイル計算 | パーサー+カスケード(約 440 行) |
-| [`RS-TypeScript`](https://github.com/aon-co-jp/RS-TypeScript) | TypeScript → JavaScript(型の除去と実行時構文の展開) | **本日拡張**(`import type`・`declare`・`namespace`・`implements`・`abstract`・複数宣言子・`satisfies` など、Node で実行確認)。型チェックは対象外 |
-| [`RS-JavaScript`](https://github.com/aon-co-jp/RS-JavaScript) | JavaScript の構文解析・実行エンジン | 雛形のみ(11 行) |
+| [`RTypeScript`](https://github.com/aon-co-jp/RTypeScript) | TypeScript → JavaScript(型の除去と実行時構文の展開) | **本日拡張**(`import type`・`declare`・`namespace`・`implements`・`abstract`・複数宣言子・`satisfies` など、Node で実行確認)。型チェックは対象外 |
+| [`RJavaScript`](https://github.com/aon-co-jp/RJavaScript) | JavaScript の構文解析・実行エンジン | 雛形のみ(11 行) |
 | [`RS-HTML`](https://github.com/aon-co-jp/RS-HTML) / [`RS-CSS`](https://github.com/aon-co-jp/RS-CSS) | HTML/CSS の Rust+Poem(+WASM)版 | 既存(小規模) |
 | [`RS-JSON`](https://github.com/aon-co-jp/RS-JSON) | JSON(安全+高速) | 既存 |
 
 `RS-React` は廃止済み(Reaxt に統合)。
 
 ## つなぎ方の想定(未実装)
-- **ビルド時**: `.ts` を `RS-TypeScript` で JS にし、`rhtml5`/`rcss3` で HTML/CSS を検査・最小化して、Reaxt のアセットとして `rporea_asset` / `App::asset` に載せる。
+- **ビルド時**: `.ts` を `RTypeScript` で JS にし、`rhtml5`/`rcss3` で HTML/CSS を検査・最小化して、Reaxt のアセットとして `rporea_asset` / `App::asset` に載せる。
 - **サーバー側**: Reaxt の SSR(VNode → HTML)+ RPoem(tokio)。
 - **ブラウザ側**: Reaxt の WASM(VNode のハイドレーション)。素の JS/TS は、WASM で書けない部分(DOM の薄い橋渡し)だけ。
-- 次に作る具体物の候補: (1) `RS-TypeScript` のソースマップ・Wasm 向け出力、(2) `rhtml5` の DOM 木、(3) RPoRea のビルド手順(`.ts` → JS → アセット登録)を自動化する CLI。いずれも未着手。
+- 次に作る具体物の候補: (1) `RTypeScript` のソースマップ・Wasm 向け出力、(2) `rhtml5` の DOM 木、(3) RPoRea のビルド手順(`.ts` → JS → アセット登録)を自動化する CLI。いずれも未着手。
