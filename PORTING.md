@@ -1019,3 +1019,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: 信頼プロキシ経由でも、Apache が足す `X-Forwarded-Server` や未知の `x-forwarded-port` がアプリに届かず、正しいクライアント・https・ホスト・接頭辞だけが解決されることを、実TCPの試験で確認しました(動作変更なし。`cargo test -p rporea --lib proxy_tests` 4件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: A real-TCP test shows that, even through a trusted proxy, Apache's `X-Forwarded-Server` and an unknown `x-forwarded-port` never reach the app, while the client, https, host and prefix are still resolved correctly. No behavior changed. `cargo test -p rporea --lib proxy_tests`: 4 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-02 追記: IPv4 CIDR と素のIPv6、空の先頭 X-Forwarded-Host の試験(自動の小さな保守) / IPv4 CIDR vs native IPv6 and empty-first forwarded host test (small automated maintenance)
+- **日本語**: `rporea::behind_proxy` に、IPv4 の CIDR は素の IPv6 アドレスに一致しないこと、プレフィックス長なしの IPv6 は /128 の完全一致になること、`X-Forwarded-Host` の先頭の値が空(`, evil.example`)のときは後ろの値を使わず `Host` に戻ることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 48件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test to `rporea::behind_proxy`: an IPv4 CIDR never matches a native IPv6 address, an IPv6 address without a length is an exact /128, and an empty first `X-Forwarded-Host` value (`, evil.example`) does not fall through to later values but falls back to `Host`. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 48 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
