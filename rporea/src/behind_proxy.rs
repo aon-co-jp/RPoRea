@@ -832,4 +832,15 @@ mod tests {
         assert_eq!(o.host.as_deref(), Some("app.example"));
         assert_eq!(o.prefix, "");
     }
+    #[test]
+    fn xff_ipv6_zero_hop_and_upper_case_https_with_forwarded_host_case_kept() {
+        let peer: IpAddr = "10.0.0.7".parse().unwrap();
+        // An unspecified address is still a valid, untrusted client hop.
+        let get = hdr(&[("x-forwarded-for", "::"), ("x-forwarded-proto", "HTTPS"), ("x-forwarded-host", "App.Example")]);
+        let o = resolve(peer, get, &t());
+        assert_eq!(o.client_ip, "::".parse::<IpAddr>().unwrap());
+        assert!(o.https);
+        // Host letter case is kept as sent.
+        assert_eq!(o.host.as_deref(), Some("App.Example"));
+    }
 }
