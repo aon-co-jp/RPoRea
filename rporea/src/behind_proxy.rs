@@ -815,4 +815,11 @@ mod tests {
         let o = resolve("10.0.0.1".parse().unwrap(), get, &trusted);
         assert_eq!(o.host.as_deref(), Some("app.example"));
     }
+    #[test]
+    fn cidr_with_a_second_slash_or_empty_address_is_invalid() {
+        // Only one slash is allowed, and the address part must not be empty.
+        assert!(Cidr::parse("10.0.0.0/8/9").is_none());
+        assert!(Cidr::parse("/8").is_none());
+        assert!(Cidr::parse_list("10.0.0.0/8, 10.0.0.0/8/9").is_err());
+    }
 }
