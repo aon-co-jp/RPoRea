@@ -1116,3 +1116,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-02 追記: IPv6 ループバックの信頼と `::/0` の範囲の試験(自動の小さな保守) / IPv6 loopback trust and `::/0` scope test (small automated maintenance)
 - **日本語**: `rporea::behind_proxy` に、信頼プロキシとして `::1` を指定したとき、その接続元の転送ヘッダー(クライアント・https)が採られること、`::/0` は IPv6 全体だけに一致し IPv4(射影形含む)の接続元は含まないことの試験を足しました(動作変更なし)。兄弟の open-web-server が無い環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し成功を確認(`cargo test --workspace` は未実行)。日本語と英語のみ書き、ほかの言語の訳は作っていません(ネイティブ確認前の扱いのまま)。
 - **English**: I added a test to `rporea::behind_proxy`: with `::1` as a trusted proxy its forwarded client and https are honoured, and `::/0` covers only IPv6 and never an IPv4 peer (plain or mapped). No behavior changed. open-web-server is missing here, so I ran the pure-logic part alone with `rustc --test` (passes); `cargo test --workspace` was not run. Only Japanese and English were written; no other translations were produced (they remain not native-checked).
+
+## 2026-12-02 追記: CIDR の長さ(先頭ゼロ・範囲外)の試験(自動の小さな保守) / CIDR length edge test (small automated maintenance)
+- **日本語**: `Cidr::parse` が、先頭ゼロの長さ(`/08` は `/8` と同じ)を受け入れ、`/256`・`/999`・`::1/129` を拒否することの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 46件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test that `Cidr::parse` accepts a leading-zero length (`/08` equals `/8`) and rejects `/256`, `/999` and `::1/129`. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 46 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.

@@ -1010,3 +1010,7 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `behind_proxy::Cidr::parse` は `/+8` のような `+` 付きの長さを拒否します(信頼プロキシの設定ミスを早く見つけるため)。
 - **English**: `behind_proxy::Cidr::parse` now rejects a length with a leading `+` such as `/+8`, so a misconfigured trusted-proxy list fails early.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-02 追記: CIDR の長さの境界試験 / CIDR length edge test
+- **日本語**: `behind_proxy` に `Cidr::parse` の長さの境界(先頭ゼロ許容、`/256`・`/999`・`::1/129` 拒否)の試験を追加。動作変更なし、46件成功。未了: `Forwarded`(RFC 7239)未対応。
+- **English**: Added a `behind_proxy` test for `Cidr::parse` length edges (leading zero accepted; `/256`, `/999`, `::1/129` rejected). No behavior change; 46 pass. Open: `Forwarded` (RFC 7239) is not supported.
