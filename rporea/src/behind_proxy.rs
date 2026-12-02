@@ -751,4 +751,17 @@ mod tests {
         let o = resolve("127.0.0.1".parse().unwrap(), hdr(&[("x-forwarded-for", "2001:db8::7")]), &t());
         assert_eq!(o.client_ip, "2001:db8::7".parse::<IpAddr>().unwrap());
     }
+    #[test]
+    fn ipv6_loopback_peer_can_be_trusted_and_ipv6_any_does_not_cover_ipv4() {
+        // `::1` trusted: its forwarded client is honoured.
+        let trusted = vec![Cidr::parse("::1").unwrap()];
+        let o = resolve("::1".parse().unwrap(), hdr(&[("x-forwarded-for", "9.9.9.9"), ("x-forwarded-proto", "https")]), &trusted);
+        assert_eq!(o.client_ip, "9.9.9.9".parse::<IpAddr>().unwrap());
+        assert!(o.https);
+        // `::/0` is the whole IPv6 space only; a plain (or mapped) IPv4 peer is not covered.
+        let any6 = Cidr::parse("::/0").unwrap();
+        assert!(any6.contains("2001:db8::1".parse().unwrap()));
+        assert!(!any6.contains("10.0.0.1".parse().unwrap()));
+        assert!(!any6.contains("::ffff:10.0.0.1".parse().unwrap()));
+    }
 }
