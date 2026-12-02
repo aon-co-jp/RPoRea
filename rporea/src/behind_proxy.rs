@@ -715,4 +715,14 @@ mod tests {
         // Stripping twice does not eat a second, identical segment by accident.
         assert_eq!(strip_prefix(strip_prefix("/app/app/x", "/app"), "/app"), "/x");
     }
+
+    #[test]
+    fn prefix_with_inner_space_backslash_newline_or_double_dot_is_dropped() {
+        let go = |p: &str| resolve("127.0.0.1".parse().unwrap(), hdr(&[("x-forwarded-prefix", p)]), &t()).prefix;
+        assert_eq!(go("/a b"), "");
+        assert_eq!(go("/a\\b"), "");
+        assert_eq!(go("/a\nb"), "");
+        assert_eq!(go("/a..b"), "");
+        assert_eq!(go("/a.b"), "/a.b");
+    }
 }
