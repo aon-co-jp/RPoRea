@@ -843,4 +843,18 @@ mod tests {
         // Host letter case is kept as sent.
         assert_eq!(o.host.as_deref(), Some("App.Example"));
     }
+
+    #[test]
+    fn untrusted_peer_without_host_has_none_and_inner_double_slash_prefix_is_kept() {
+        let peer: IpAddr = "203.0.113.9".parse().unwrap();
+        let o = resolve(peer, hdr(&[("x-forwarded-host", "evil.example")]), &t());
+        assert_eq!(o.host, None);
+        assert_eq!(o.client_ip, peer);
+        let trusted: IpAddr = "10.0.0.7".parse().unwrap();
+        let o = resolve(trusted, hdr(&[("x-forwarded-prefix", "/a//b")]), &t());
+        assert_eq!(o.prefix, "/a//b");
+        // an empty first X-Forwarded-Proto value is not https, even if a later one says https
+        let o = resolve(trusted, hdr(&[("x-forwarded-proto", ", https")]), &t());
+        assert!(!o.https);
+    }
 }

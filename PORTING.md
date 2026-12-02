@@ -1028,3 +1028,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-02 追記: CIDR の二重スラッシュ・空アドレスの試験(自動の小さな保守) / CIDR double-slash and empty-address test (small automated maintenance)
 - **日本語**: `Cidr::parse` が `10.0.0.0/8/9` と `/8` を不正として拒否し、`parse_list` が不正項目を含む一覧をエラーにする試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 50件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。日本語と英語のみ書き、ほかの言語の訳は作っていません。
 - **English**: I added a test that `Cidr::parse` rejects `10.0.0.0/8/9` and `/8`, and that `parse_list` errors on a list containing such an entry. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 50 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented. Only Japanese and English were written. English is AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-02 追記: behind_proxy の試験を追加 / More behind_proxy tests
+- **日本語**: 信頼できない接続元の Host なし、接頭辞内の `//`、空の先頭 `X-Forwarded-Proto` の試験を追加(動作変更なし、53件成功)。未了: `Forwarded`(RFC 7239)未対応。
+- **English**: Added tests for an untrusted peer without Host, `//` inside a prefix, and an empty first `X-Forwarded-Proto` (no behavior change, 53 pass). Open: `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
