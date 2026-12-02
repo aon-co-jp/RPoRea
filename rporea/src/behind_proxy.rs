@@ -725,4 +725,15 @@ mod tests {
         assert_eq!(go("/a..b"), "");
         assert_eq!(go("/a.b"), "/a.b");
     }
+    #[test]
+    fn xff_with_ipv4_and_ipv6_clients_and_untrusted_peer_keeps_own_host() {
+        // Untrusted peer: its own Host is kept, forwarded values are ignored.
+        let o = resolve("203.0.113.9".parse().unwrap(), hdr(&[("host", "a.example"), ("x-forwarded-host", "evil.example"), ("x-forwarded-for", "1.1.1.1")]), &t());
+        assert_eq!(o.host.as_deref(), Some("a.example"));
+        assert_eq!(o.client_ip, "203.0.113.9".parse::<IpAddr>().unwrap());
+        assert!(!o.https);
+        // Trusted peer, IPv6 client in X-Forwarded-For.
+        let o = resolve("127.0.0.1".parse().unwrap(), hdr(&[("x-forwarded-for", "2001:db8::7")]), &t());
+        assert_eq!(o.client_ip, "2001:db8::7".parse::<IpAddr>().unwrap());
+    }
 }
