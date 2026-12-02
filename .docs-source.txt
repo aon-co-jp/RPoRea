@@ -1,3 +1,3 @@
 source: aon-co-jp/RPoRea
-commit: b382f4311faa8a184b4f4d5dbe80d3dd1120be9c
-updated: 2026-12-02T12:20:50Z
+commit: 679cad9335101dedeb6bf0726609fadf21b92f49
+updated: 2026-12-02T14:19:28Z
