@@ -822,4 +822,14 @@ mod tests {
         assert!(Cidr::parse("/8").is_none());
         assert!(Cidr::parse_list("10.0.0.0/8, 10.0.0.0/8/9").is_err());
     }
+    #[test]
+    fn trusted_peer_with_proto_but_no_xff_keeps_peer_as_client_and_is_https() {
+        let peer: IpAddr = "10.0.0.7".parse().unwrap();
+        let get = hdr(&[("x-forwarded-proto", "https"), ("host", "app.example")]);
+        let o = resolve(peer, get, &t());
+        assert_eq!(o.client_ip, peer);
+        assert!(o.https);
+        assert_eq!(o.host.as_deref(), Some("app.example"));
+        assert_eq!(o.prefix, "");
+    }
 }
