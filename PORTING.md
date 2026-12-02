@@ -1005,3 +1005,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `rporea::behind_proxy::strip_prefix` に、接頭辞で始まらないパスはそのまま返ること、入れ子の接頭辞(`/a/b`)は語の境界でだけ切り取ること(`/a/bc` は切らない)、二度適用しても同じ区間を余分に削らないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 40件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test to `rporea::behind_proxy::strip_prefix`: a path that does not start with the prefix is returned unchanged, a nested prefix (`/a/b`) is stripped only at a segment boundary (`/a/bc` is left alone), and applying it twice does not remove an extra identical segment by accident. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 40 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-02 追記: CIDR の長さは数字だけ / CIDR length must be digits only
+- **日本語**: `behind_proxy::Cidr::parse` は `/+8` のような `+` 付きの長さを拒否します(信頼プロキシの設定ミスを早く見つけるため)。
+- **English**: `behind_proxy::Cidr::parse` now rejects a length with a leading `+` such as `/+8`, so a misconfigured trusted-proxy list fails early.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.

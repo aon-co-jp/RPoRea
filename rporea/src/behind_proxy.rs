@@ -20,7 +20,14 @@ impl Cidr {
         let net: IpAddr = a.trim().parse().ok()?;
         let max = if net.is_ipv4() { 32 } else { 128 };
         let bits = match b {
-            Some(b) => b.trim().parse::<u8>().ok().filter(|v| *v <= max)?,
+            Some(b) => {
+                let b = b.trim();
+                // Digits only: `u8::from_str` would also accept a leading `+` (`/+8`).
+                if b.is_empty() || !b.bytes().all(|c| c.is_ascii_digit()) {
+                    return None;
+                }
+                b.parse::<u8>().ok().filter(|v| *v <= max)?
+            }
             None => max,
         };
         // An IPv4-mapped IPv6 network (`::ffff:10.0.0.0/104`) is the same as the plain IPv4 one (`10.0.0.0/8`).
@@ -206,6 +213,14 @@ mod tests {
     }
     fn t() -> Vec<Cidr> {
         vec![Cidr::parse("127.0.0.1").unwrap(), Cidr::parse("10.0.0.0/8").unwrap()]
+    }
+
+    #[test]
+    fn cidr_prefix_length_must_be_plain_digits() {
+        assert!(Cidr::parse("10.0.0.0/+8").is_none());
+        assert!(Cidr::parse("10.0.0.0/8x").is_none());
+        assert!(Cidr::parse("10.0.0.0/ 8 ").is_some());
+        assert!(Cidr::parse("10.0.0.0/08").is_some());
     }
 
     #[test]
