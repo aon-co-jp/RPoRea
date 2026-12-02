@@ -797,4 +797,22 @@ mod tests {
         // Walking from the right: 10.2.2.2 is trusted, 8.8.8.8 is not, so it is the client.
         assert_eq!(o.client_ip, "8.8.8.8".parse::<IpAddr>().unwrap());
     }
+    #[test]
+    fn ipv4_cidr_never_matches_native_ipv6_and_empty_first_forwarded_host_falls_back() {
+        // An IPv4 network does not cover a native IPv6 address, and a bare IPv6 address is an exact /128.
+        let v4 = Cidr::parse("10.0.0.0/8").unwrap();
+        assert!(!v4.contains("2001:db8::1".parse().unwrap()));
+        let one = Cidr::parse("2001:db8::1").unwrap();
+        assert!(one.contains("2001:db8::1".parse().unwrap()));
+        assert!(!one.contains("2001:db8::2".parse().unwrap()));
+        // The first X-Forwarded-Host value is empty, so the plain Host header is used instead.
+        let trusted = Cidr::parse_list("10.0.0.0/8").unwrap();
+        let get = |k: &str| match k {
+            "x-forwarded-host" => Some(", evil.example".to_string()),
+            "host" => Some("app.example".to_string()),
+            _ => None,
+        };
+        let o = resolve("10.0.0.1".parse().unwrap(), get, &trusted);
+        assert_eq!(o.host.as_deref(), Some("app.example"));
+    }
 }
