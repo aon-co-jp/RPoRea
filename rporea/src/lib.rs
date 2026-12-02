@@ -113,6 +113,14 @@ mod proxy_tests {
         let out = call("127.0.0.1", SPOOF_INTERNAL).await;
         assert!(out.contains("client=127.0.0.1 proto=http host=inner prefix=- leaked=false"), "{out}");
     }
+
+    /// Apache が足す `X-Forwarded-Server` や未知の `x-forwarded-*` は、信頼プロキシ経由でもアプリに届かない。
+    #[tokio::test]
+    async fn apache_forwarded_server_and_unknown_forwarded_headers_are_dropped() {
+        let extra = format!("{FWD}x-forwarded-server: apache.local\r\nx-forwarded-port: 443\r\n");
+        let out = call("127.0.0.1", &extra).await;
+        assert!(out.contains("client=9.9.9.9 proto=https host=example.com prefix=/app leaked=false"), "{out}");
+    }
 }
 
 #[cfg(test)]

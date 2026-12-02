@@ -1014,3 +1014,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-02 追記: CIDR の長さの境界試験 / CIDR length edge test
 - **日本語**: `behind_proxy` に `Cidr::parse` の長さの境界(先頭ゼロ許容、`/256`・`/999`・`::1/129` 拒否)の試験を追加。動作変更なし、46件成功。未了: `Forwarded`(RFC 7239)未対応。
 - **English**: Added a `behind_proxy` test for `Cidr::parse` length edges (leading zero accepted; `/256`, `/999`, `::1/129` rejected). No behavior change; 46 pass. Open: `Forwarded` (RFC 7239) is not supported.
+
+## 2026-12-02 追記: Apache の X-Forwarded-Server 等が届かない試験(自動の小さな保守) / Apache `X-Forwarded-Server` is dropped test (small automated maintenance)
+- **日本語**: 信頼プロキシ経由でも、Apache が足す `X-Forwarded-Server` や未知の `x-forwarded-port` がアプリに届かず、正しいクライアント・https・ホスト・接頭辞だけが解決されることを、実TCPの試験で確認しました(動作変更なし。`cargo test -p rporea --lib proxy_tests` 4件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: A real-TCP test shows that, even through a trusted proxy, Apache's `X-Forwarded-Server` and an unknown `x-forwarded-port` never reach the app, while the client, https, host and prefix are still resolved correctly. No behavior changed. `cargo test -p rporea --lib proxy_tests`: 4 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
