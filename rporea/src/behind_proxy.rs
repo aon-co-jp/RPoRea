@@ -764,4 +764,13 @@ mod tests {
         assert!(!any6.contains("10.0.0.1".parse().unwrap()));
         assert!(!any6.contains("::ffff:10.0.0.1".parse().unwrap()));
     }
+    #[test]
+    fn cidr_length_with_leading_zero_or_out_of_range_digits() {
+        // A leading zero is still plain digits: /08 equals /8.
+        assert_eq!(Cidr::parse("10.0.0.0/08"), Cidr::parse("10.0.0.0/8"));
+        // Too large for u8, or above the family maximum, is rejected.
+        assert!(Cidr::parse("10.0.0.0/256").is_none());
+        assert!(Cidr::parse("10.0.0.0/999").is_none());
+        assert!(Cidr::parse("::1/129").is_none());
+    }
 }
