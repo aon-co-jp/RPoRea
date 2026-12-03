@@ -1033,3 +1033,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: 信頼できない接続元の Host なし、接頭辞内の `//`、空の先頭 `X-Forwarded-Proto` の試験を追加(動作変更なし、53件成功)。未了: `Forwarded`(RFC 7239)未対応。
 - **English**: Added tests for an untrusted peer without Host, `//` inside a prefix, and an empty first `X-Forwarded-Proto` (no behavior change, 53 pass). Open: `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-03 追記: behind_proxy の IPv4 CIDR 境界の試験(自動の小さな保守) / IPv4 CIDR edge test (small automated maintenance)
+- **日本語**: `Cidr` の `10.0.0.0/8` が `10.0.0.0`・`10.255.255.255` に一致し、`9.255.255.255`・`11.0.0.0` には一致しないこと、信頼できない接続元は `X-Forwarded-Proto: https` を名乗れないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 54件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test that `10.0.0.0/8` matches `10.0.0.0` and `10.255.255.255` but not `9.255.255.255` or `11.0.0.0`, and that an untrusted peer cannot claim `X-Forwarded-Proto: https`. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 54 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
