@@ -866,4 +866,16 @@ mod tests {
         assert!(!c.contains("10.0.0.3".parse().unwrap()));
         assert!(!c.contains("10.0.0.6".parse().unwrap()));
     }
+
+    #[test]
+    fn ipv4_cidr_edges_and_untrusted_peer_cannot_claim_https() {
+        let c = Cidr::parse("10.0.0.0/8").unwrap();
+        assert!(c.contains("10.0.0.0".parse().unwrap()));
+        assert!(c.contains("10.255.255.255".parse().unwrap()));
+        assert!(!c.contains("9.255.255.255".parse().unwrap()));
+        assert!(!c.contains("11.0.0.0".parse().unwrap()));
+        let peer: IpAddr = "11.0.0.1".parse().unwrap();
+        let o = resolve(peer, hdr(&[("x-forwarded-proto", "https")]), &t());
+        assert!(!o.https);
+    }
 }
