@@ -878,4 +878,20 @@ mod tests {
         let o = resolve(peer, hdr(&[("x-forwarded-proto", "https")]), &t());
         assert!(!o.https);
     }
+
+    #[test]
+    fn cidr_slash_30_and_ipv6_slash_127_boundaries() {
+        let c = Cidr::parse("10.0.0.8/30").unwrap();
+        for ok in ["10.0.0.8", "10.0.0.11"] {
+            assert!(c.contains(ok.parse().unwrap()), "{ok}");
+        }
+        for bad in ["10.0.0.7", "10.0.0.12"] {
+            assert!(!c.contains(bad.parse().unwrap()), "{bad}");
+        }
+        let c6 = Cidr::parse("2001:db8::2/127").unwrap();
+        assert!(c6.contains("2001:db8::2".parse().unwrap()));
+        assert!(c6.contains("2001:db8::3".parse().unwrap()));
+        assert!(!c6.contains("2001:db8::1".parse().unwrap()));
+        assert!(!c6.contains("2001:db8::4".parse().unwrap()));
+    }
 }
