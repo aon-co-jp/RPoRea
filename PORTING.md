@@ -1043,3 +1043,7 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `behind_proxy` に `X-Forwarded-Prefix` の記号(`:` `%20` `~` は保持、途中のタブは破棄)の試験を追加。動作変更なし、58件成功。未了: `Forwarded`(RFC 7239)未対応。
 - **English**: Added a `behind_proxy` test for punctuation in `X-Forwarded-Prefix` (`:`, `%20`, `~` kept; an inner tab dropped). No behavior change; 58 pass. Open: `Forwarded` (RFC 7239) is not supported.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-03 混在アドレス族の信頼リストの試験 / Mixed-family trust list test
+**日本語**: `behind_proxy` に IPv4/IPv6 混在の信頼一覧の試験を追加(動作変更なし、59件成功)。未了: `Forwarded`(RFC 7239)未対応。
+**English**: Added a `behind_proxy` test for a trust list mixing IPv4 and IPv6 (no behavior change, 59 pass). Open: `Forwarded` (RFC 7239) is not supported.

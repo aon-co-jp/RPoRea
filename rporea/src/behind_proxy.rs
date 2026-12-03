@@ -913,4 +913,15 @@ mod tests {
             assert_eq!(o.prefix, want, "{raw:?}");
         }
     }
+
+    #[test]
+    fn parse_list_mixes_families_and_xff_picks_ipv6_client_behind_mixed_trust() {
+        let list = Cidr::parse_list("10.0.0.0/8, ::1, fd00::/8").unwrap();
+        assert_eq!(list.len(), 3);
+        let peer: IpAddr = "10.1.1.1".parse().unwrap();
+        let o = resolve(peer, hdr(&[("x-forwarded-for", "2001:db8::9, fd00::5, 10.2.2.2")]), &list);
+        assert_eq!(o.client_ip, "2001:db8::9".parse::<IpAddr>().unwrap());
+        assert!(!list[0].contains("fd00::1".parse().unwrap()));
+        assert!(list[2].contains("fd00::1".parse().unwrap()));
+    }
 }
