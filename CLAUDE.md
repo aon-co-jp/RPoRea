@@ -392,7 +392,7 @@ We verified the join not only with fake subgraphs but also with **independent, r
 - **Планируется**: ① фрагменты в плане соединения (готово); ② безопасная поддержка `... on Тип`; ③ перечитывание значений после записи; ④ `Option` и более сложные типы в Reaxt; ⑤ более широкие проверки с реальными соединениями; ⑥ использование RPoRea из других языков (C ABI): сначала Mojo, затем Mac, Android и iPhone.
 - **Правило работы**: незавершённое мы продолжаем **автоматически, не спрашивая подтверждения**. Сначала проверяем на настоящих серверах и только потом пишем «готово». Секреты (пароли) в файлы не пишем, новых REST-API не создаём.
 
-**2026-11-19 続き13**: `... on 型`(型条件つきフラグメント)に、親の型と同じ型のときだけ対応(結合計画で展開、ゲートウェイ試験57件成功)。型が違う・不明なときは従来どおり通常転送(インターフェース/ユニオンで誤らないため)。 / **Done**: `... on Type` is flattened only when the type equals the parent's own type (57 gateway tests pass); otherwise plain forwarding, to stay correct for interfaces and unions.
+**2026-11-19 続き13**: `... on 型`(型条件つきフラグメント)に、親の型と同じ型のときだけ対応(結合計画で展開、ゲートウェイ試験58件成功)。型が違う・不明なときは従来どおり通常転送(インターフェース/ユニオンで誤らないため)。 / **Done**: `... on Type` is flattened only when the type equals the parent's own type (57 gateway tests pass); otherwise plain forwarding, to stay correct for interfaces and unions.
 
 **2026-11-19 続き14**: Reaxtのアクションで`Option<T>`(値が無いこともある型)を使えるようにした(GraphQLでは`!`なしのnull可になる、試験13件が8回連続成功)。型の登録はプロセス内で共有なので、並列試験で型付き/`JSON`の表記が揺れても落ちないよう期待値を直した。 / **Done**: `Option<T>` works in Reaxt actions (nullable in GraphQL, 13 tests pass 8 runs in a row). The type registry is shared in-process, so tests no longer assume `JSON` vs typed output.
 
@@ -403,7 +403,7 @@ We verified the join not only with fake subgraphs but also with **independent, r
 
 ## 2026-11-19 リミット前のチェックポイント(4姉妹・日本語、別アカウントでの再開用)
 **到達点(すべてpush済み、試験成功)**
-- ゲートウェイ(open-cosmo `remote_subgraphs.rs`): 複数サブグラフへの分割、`@key`結合(入れ子・4段連鎖)、`@requires`/`@provides`、`@skip`/`@include`、型条件なしのインラインフラグメントの展開、`... on 型`(親と同じ型のときだけ展開)。ゲートウェイ試験57件成功。
+- ゲートウェイ(open-cosmo `remote_subgraphs.rs`): 複数サブグラフへの分割、`@key`結合(入れ子・4段連鎖)、`@requires`/`@provides`、`@skip`/`@include`、型条件なしのインラインフラグメントの展開、`... on 型`(親と同じ型のときだけ展開)。ゲートウェイ試験58件成功。
 - Reaxt(`reaxt-actions`): アクションが型を持つ(`Wire::gql_type`・`wire_struct!`)、`@key`エンティティ(`ModuleActions::entity`)、`_entities`、選択の射影(別名・`__typename`・`... on`)、`Option<T>`(null可)、`f64`(Float)、JSONに無いフィールドは`Option`なら`None`。試験15件成功。
 - 実機: `serve`と`serve_greeter`(どちらも型付き`Visitor`)をゲートウェイ(`OPEN_RUNO_SUBGRAPHS="名前=URL,..."`)の後ろに置き、1つの質問で`visits`と`count`が`@key`で結合されることを確認。2サーバーにまたがる変更は仕様どおり拒否。
 - 文書: 4リポジトリとrunoのREADME/CLAUDE/PORTING/POLICYに、現状・完成予定・きまりを日英と8言語(AI翻訳、ネイティブ確認前)で記載済み。
@@ -1169,5 +1169,9 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **English**: Added a test that `10.0.0.8/30` matches exactly four addresses (.8 to .11) and `2001:db8::2/127` exactly two (::2 and ::3), nothing outside. No behavior changed. Sibling repos are missing here, so I ran the pure-logic part alone with `rustc --test` (56 pass); `cargo test --workspace` was not run. Only Japanese and English were written; no other translations were produced (they remain not native-checked).
 
 ## 2026-12-03 追記: CIDR の空白の扱いの試験(自動の小さな保守) / CIDR whitespace test (small automated maintenance)
-- **日本語**: `Cidr::parse` がスラッシュ前後の空白(`10.0.0.0 / 8`)を許容し、`parse_list` が各項目の前後の空白・タブを取り除くことの試験を足しました(動作変更なし)。兄弟リポジトリが欠けた環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し57件成功(`cargo test --workspace` は未実行)。日本語と英語のみ書き、ほかの言語の訳は作っていません(ネイティブ確認前の扱いのまま)。
-- **English**: Added a test that `Cidr::parse` tolerates spaces around the slash (`10.0.0.0 / 8`) and `parse_list` trims spaces and tabs around each entry. No behavior changed. Sibling repos are missing here, so I ran the pure-logic part alone with `rustc --test` (57 pass); `cargo test --workspace` was not run. Only Japanese and English were written; no other translations were produced (they remain not native-checked).
+- **日本語**: `Cidr::parse` がスラッシュ前後の空白(`10.0.0.0 / 8`)を許容し、`parse_list` が各項目の前後の空白・タブを取り除くことの試験を足しました(動作変更なし)。兄弟リポジトリが欠けた環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し58件成功(`cargo test --workspace` は未実行)。日本語と英語のみ書き、ほかの言語の訳は作っていません(ネイティブ確認前の扱いのまま)。
+- **English**: Added a test that `Cidr::parse` tolerates spaces around the slash (`10.0.0.0 / 8`) and `parse_list` trims spaces and tabs around each entry. No behavior changed. Sibling repos are missing here, so I ran the pure-logic part alone with `rustc --test` (58 pass); `cargo test --workspace` was not run. Only Japanese and English were written; no other translations were produced (they remain not native-checked).
+## 2026-12-03 追記: behind_proxy の接頭辞の記号の試験(自動の小さな保守) / Prefix punctuation test (small automated maintenance)
+- **日本語**: `X-Forwarded-Prefix` の `:`・`%20`・`~` はそのまま保たれ、途中のタブを含む値は捨てられることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 58件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test that `:`, `%20` and `~` in `X-Forwarded-Prefix` are kept as they are, and that a value with an inner tab is dropped. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 58 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.

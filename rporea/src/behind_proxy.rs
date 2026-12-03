@@ -904,4 +904,13 @@ mod tests {
         assert!(list[0].contains("10.9.9.9".parse().unwrap()));
         assert!(list[1].contains("127.0.0.1".parse().unwrap()));
     }
+
+    #[test]
+    fn prefix_keeps_colon_percent_and_tilde_but_drops_inner_tab() {
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        for (raw, want) in [("/a:b/", "/a:b"), ("/a%20b", "/a%20b"), ("/~user/", "/~user"), ("/a\tb", "")] {
+            let o = resolve(peer, hdr(&[("x-forwarded-prefix", raw)]), &t());
+            assert_eq!(o.prefix, want, "{raw:?}");
+        }
+    }
 }

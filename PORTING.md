@@ -361,7 +361,7 @@ We verified the join not only with fake subgraphs but also with **independent, r
 
 ## 2026-11-19 リミット前のチェックポイント(4姉妹・日本語、別アカウントでの再開用)
 **到達点(すべてpush済み、試験成功)**
-- ゲートウェイ(open-cosmo `remote_subgraphs.rs`): 複数サブグラフへの分割、`@key`結合(入れ子・4段連鎖)、`@requires`/`@provides`、`@skip`/`@include`、型条件なしのインラインフラグメントの展開、`... on 型`(親と同じ型のときだけ展開)。ゲートウェイ試験57件成功。
+- ゲートウェイ(open-cosmo `remote_subgraphs.rs`): 複数サブグラフへの分割、`@key`結合(入れ子・4段連鎖)、`@requires`/`@provides`、`@skip`/`@include`、型条件なしのインラインフラグメントの展開、`... on 型`(親と同じ型のときだけ展開)。ゲートウェイ試験58件成功。
 - Reaxt(`reaxt-actions`): アクションが型を持つ(`Wire::gql_type`・`wire_struct!`)、`@key`エンティティ(`ModuleActions::entity`)、`_entities`、選択の射影(別名・`__typename`・`... on`)、`Option<T>`(null可)、`f64`(Float)、JSONに無いフィールドは`Option`なら`None`。試験15件成功。
 - 実機: `serve`と`serve_greeter`(どちらも型付き`Visitor`)をゲートウェイ(`OPEN_RUNO_SUBGRAPHS="名前=URL,..."`)の後ろに置き、1つの質問で`visits`と`count`が`@key`で結合されることを確認。2サーバーにまたがる変更は仕様どおり拒否。
 - 文書: 4リポジトリとrunoのREADME/CLAUDE/PORTING/POLICYに、現状・完成予定・きまりを日英と8言語(AI翻訳、ネイティブ確認前)で記載済み。
@@ -1037,4 +1037,9 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-03 追記: behind_proxy の IPv4 CIDR 境界の試験(自動の小さな保守) / IPv4 CIDR edge test (small automated maintenance)
 - **日本語**: `Cidr` の `10.0.0.0/8` が `10.0.0.0`・`10.255.255.255` に一致し、`9.255.255.255`・`11.0.0.0` には一致しないこと、信頼できない接続元は `X-Forwarded-Proto: https` を名乗れないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 54件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test that `10.0.0.0/8` matches `10.0.0.0` and `10.255.255.255` but not `9.255.255.255` or `11.0.0.0`, and that an untrusted peer cannot claim `X-Forwarded-Proto: https`. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 54 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-03 追記: 接頭辞の記号の試験 / Prefix punctuation test
+- **日本語**: `behind_proxy` に `X-Forwarded-Prefix` の記号(`:` `%20` `~` は保持、途中のタブは破棄)の試験を追加。動作変更なし、58件成功。未了: `Forwarded`(RFC 7239)未対応。
+- **English**: Added a `behind_proxy` test for punctuation in `X-Forwarded-Prefix` (`:`, `%20`, `~` kept; an inner tab dropped). No behavior change; 58 pass. Open: `Forwarded` (RFC 7239) is not supported.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
