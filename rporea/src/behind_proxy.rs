@@ -894,4 +894,14 @@ mod tests {
         assert!(!c6.contains("2001:db8::1".parse().unwrap()));
         assert!(!c6.contains("2001:db8::4".parse().unwrap()));
     }
+
+    #[test]
+    fn cidr_with_inner_space_around_slash_and_parse_list_trims_each_entry() {
+        // Spaces around the slash are tolerated; a list entry is trimmed before parsing.
+        assert_eq!(Cidr::parse("10.0.0.0 / 8"), Cidr::parse("10.0.0.0/8"));
+        let list = Cidr::parse_list(" 10.0.0.0/8 ,\t127.0.0.1 ").unwrap();
+        assert_eq!(list.len(), 2);
+        assert!(list[0].contains("10.9.9.9".parse().unwrap()));
+        assert!(list[1].contains("127.0.0.1".parse().unwrap()));
+    }
 }
