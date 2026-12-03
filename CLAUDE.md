@@ -1175,3 +1175,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `X-Forwarded-Prefix` の `:`・`%20`・`~` はそのまま保たれ、途中のタブを含む値は捨てられることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 58件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test that `:`, `%20` and `~` in `X-Forwarded-Prefix` are kept as they are, and that a value with an inner tab is dropped. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 58 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-03 追記: 信頼リストの異なるアドレス族の混在の試験(自動の小さな保守) / Mixed-family trust list test (small automated maintenance)
+- **日本語**: `Cidr::parse_list` で IPv4・IPv6 を混ぜた信頼一覧を読み、`X-Forwarded-For` の右から信頼ホップ(IPv6 と IPv4)を飛ばして IPv6 のクライアントが採られることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 59件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test that `Cidr::parse_list` reads a trust list mixing IPv4 and IPv6, and that trusted hops of both families are skipped from the right in `X-Forwarded-For` so an IPv6 client is chosen. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 59 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
