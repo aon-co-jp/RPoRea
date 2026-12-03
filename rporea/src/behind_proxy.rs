@@ -857,4 +857,13 @@ mod tests {
         let o = resolve(trusted, hdr(&[("x-forwarded-proto", ", https")]), &t());
         assert!(!o.https);
     }
+
+    #[test]
+    fn cidr_slash_31_covers_exactly_two_addresses() {
+        let c = Cidr::parse("10.0.0.4/31").unwrap();
+        assert!(c.contains("10.0.0.4".parse().unwrap()));
+        assert!(c.contains("10.0.0.5".parse().unwrap()));
+        assert!(!c.contains("10.0.0.3".parse().unwrap()));
+        assert!(!c.contains("10.0.0.6".parse().unwrap()));
+    }
 }
