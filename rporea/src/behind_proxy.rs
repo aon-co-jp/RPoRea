@@ -990,4 +990,17 @@ mod tests {
         assert!(!c.contains("127.255.255.255".parse().unwrap()));
         assert!(!c.contains("0.0.0.0".parse().unwrap()));
     }
+
+    #[test]
+    fn strip_prefix_needs_a_leading_slash_and_a_lone_dot_prefix_is_kept() {
+        // A path without a leading slash never starts with the prefix, so it is returned unchanged.
+        assert_eq!(strip_prefix("app/x", "/app"), "app/x");
+        assert_eq!(strip_prefix("/app/x", "/app"), "/x");
+        // A prefix that is only a dot is harmless and kept as "/." (".." is what gets rejected).
+        let list = Cidr::parse_list("127.0.0.1").unwrap();
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        let o = resolve(peer, hdr(&[("x-forwarded-prefix", "/./")]), &list);
+        assert_eq!(o.prefix, "/.");
+        assert_eq!(strip_prefix("/./x", &o.prefix), "/x");
+    }
 }
