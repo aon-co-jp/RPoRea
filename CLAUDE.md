@@ -1197,3 +1197,7 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `rporea::behind_proxy` に、`X-Forwarded-Prefix` の単独の `.`(`/a/./b`)は保たれ、`...` を含む値と DEL(0x7f)を含む値は捨てられることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 62件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test to `rporea::behind_proxy`: a single `.` segment in `X-Forwarded-Prefix` (`/a/./b`) is kept, while a value containing `...` or a DEL character (0x7f) is dropped. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 62 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-08 追記: CIDR /1 の境界の試験(自動の小さな保守) / CIDR /1 boundary test (small automated maintenance)
+- **日本語**: `Cidr` の `128.0.0.0/1` が IPv4 空間の後半(128.0.0.0〜255.255.255.255)にだけ一致し、127.255.255.255 と 0.0.0.0 には一致しないことの試験を足しました(動作変更なし)。兄弟の open-web-server が無い環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し64件成功(`cargo test --workspace` は未実行)。今回は文書の翻訳を更新していないため、他言語の訳はネイティブ確認前の扱いのままです。
+- **English**: Added a test that `128.0.0.0/1` matches only the upper half of IPv4 (128.0.0.0 to 255.255.255.255) and not 127.255.255.255 or 0.0.0.0. No behavior changed. open-web-server is missing here, so I ran the pure-logic part alone with `rustc --test` (64 pass); `cargo test --workspace` was not run. No translated documents were updated, so other languages remain not native-checked.
