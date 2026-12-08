@@ -1047,3 +1047,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-03 混在アドレス族の信頼リストの試験 / Mixed-family trust list test
 **日本語**: `behind_proxy` に IPv4/IPv6 混在の信頼一覧の試験を追加(動作変更なし、59件成功)。未了: `Forwarded`(RFC 7239)未対応。
 **English**: Added a `behind_proxy` test for a trust list mixing IPv4 and IPv6 (no behavior change, 59 pass). Open: `Forwarded` (RFC 7239) is not supported.
+
+## 2026-12-08 追記: 射影IPv6の単独アドレスと /95 の試験(自動の小さな保守) / Bare mapped address and /95 test (small automated maintenance)
+- **日本語**: `rporea::behind_proxy::Cidr` に、長さなしの `::ffff:10.0.0.5` が IPv4 の単一ホスト 10.0.0.5 として扱われること、射影接頭辞(96ビット)より1ビット短い `::ffff:0.0.0.0/95` は通常のIPv6範囲のままで IPv4 の接続元に一致しないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 60件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test to `rporea::behind_proxy::Cidr`: a bare `::ffff:10.0.0.5` is treated as the single IPv4 host 10.0.0.5, and `::ffff:0.0.0.0/95`, one bit shorter than the 96-bit mapped prefix, stays a plain IPv6 range and never matches an IPv4 peer. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 60 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.

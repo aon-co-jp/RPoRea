@@ -937,4 +937,16 @@ mod tests {
         assert_eq!(o2.client_ip, out);
         assert_eq!(o2.prefix, "");
     }
+
+    #[test]
+    fn bare_mapped_address_is_an_exact_ipv4_host_and_slash_95_stays_ipv6() {
+        // `::ffff:10.0.0.5` with no length means /128, which is the single IPv4 host 10.0.0.5.
+        let c = Cidr::parse("::ffff:10.0.0.5").unwrap();
+        assert!(c.contains("10.0.0.5".parse().unwrap()));
+        assert!(c.contains("::ffff:10.0.0.5".parse().unwrap()));
+        assert!(!c.contains("10.0.0.6".parse().unwrap()));
+        // One bit shorter than the mapped prefix (/95) is a plain IPv6 range, so no IPv4 peer matches.
+        let c95 = Cidr::parse("::ffff:0.0.0.0/95").unwrap();
+        assert!(!c95.contains("10.0.0.5".parse().unwrap()));
+    }
 }
