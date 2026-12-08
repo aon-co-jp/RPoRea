@@ -16,7 +16,7 @@
 | [`RTypeScript`](https://github.com/aon-co-jp/RTypeScript) | TypeScript → JavaScript(型の除去と実行時構文の展開) | **本日拡張**(`import type`・`declare`・`namespace`・`implements`・`abstract`・複数宣言子・`satisfies` など、Node で実行確認)。型チェックは対象外 |
 | [`RJavaScript`](https://github.com/aon-co-jp/RJavaScript) | JavaScript の構文解析・実行エンジン | 雛形のみ(11 行) |
 | [`RHTML`](https://github.com/aon-co-jp/RHTML) / [`RCSS`](https://github.com/aon-co-jp/RCSS) | HTML/CSS の Rust+Poem(+WASM)版 | 既存(小規模) |
-| [`RS-JSON`](https://github.com/aon-co-jp/RS-JSON) | JSON(安全+高速) | 既存 |
+| [`RJSON`](https://github.com/aon-co-jp/RJSON) | JSON(安全+高速) | 既存 |
 
 `RS-React` は廃止済み(Reaxt に統合)。
 
