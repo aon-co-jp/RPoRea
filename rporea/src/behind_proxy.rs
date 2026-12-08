@@ -924,4 +924,17 @@ mod tests {
         assert!(!list[0].contains("fd00::1".parse().unwrap()));
         assert!(list[2].contains("fd00::1".parse().unwrap()));
     }
+
+    #[test]
+    fn mapped_peer_matches_ipv4_trust_list_and_untrusted_forged_prefix_is_ignored() {
+        let list = Cidr::parse_list("192.168.0.0/16").unwrap();
+        let peer: IpAddr = "::ffff:192.168.1.1".parse().unwrap();
+        let o = resolve(peer, hdr(&[("x-forwarded-for", "5.6.7.8"), ("x-forwarded-prefix", "/p")]), &list);
+        assert_eq!(o.client_ip, "5.6.7.8".parse::<IpAddr>().unwrap());
+        assert_eq!(o.prefix, "/p");
+        let out: IpAddr = "::ffff:192.169.0.1".parse().unwrap();
+        let o2 = resolve(out, hdr(&[("x-forwarded-for", "5.6.7.8"), ("x-forwarded-prefix", "/p")]), &list);
+        assert_eq!(o2.client_ip, out);
+        assert_eq!(o2.prefix, "");
+    }
 }
