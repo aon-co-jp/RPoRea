@@ -951,6 +951,7 @@ mod tests {
     }
 
     #[test]
+<<<<<<< HEAD
     fn garbage_xff_keeps_peer_but_proto_host_and_prefix_are_still_honoured() {
         let list = Cidr::parse_list("10.0.0.0/8").unwrap();
         let peer: IpAddr = "10.0.0.2".parse().unwrap();
@@ -968,5 +969,16 @@ mod tests {
         assert!(o.https);
         assert_eq!(o.host.as_deref(), Some("site.example"));
         assert_eq!(o.prefix, "/app");
+=======
+    fn prefix_keeps_single_dot_segments_but_drops_triple_dots_and_del() {
+        let list = Cidr::parse_list("127.0.0.1").unwrap();
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        let p = |v: &'static str| resolve(peer, hdr(&[("x-forwarded-prefix", v)]), &list).prefix;
+        // A single dot is harmless and kept; any ".." (including "...") is rejected.
+        assert_eq!(p("/a/./b"), "/a/./b");
+        assert_eq!(p("/a/.../b"), "");
+        // DEL (0x7f) is a control character and is rejected.
+        assert_eq!(p("/a\u{7f}b"), "");
+>>>>>>> f273da1 (Test prefix single-dot, triple-dot and DEL handling in behind_proxy)
     }
 }
