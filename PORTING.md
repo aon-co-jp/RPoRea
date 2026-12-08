@@ -1052,3 +1052,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `rporea::behind_proxy::Cidr` に、長さなしの `::ffff:10.0.0.5` が IPv4 の単一ホスト 10.0.0.5 として扱われること、射影接頭辞(96ビット)より1ビット短い `::ffff:0.0.0.0/95` は通常のIPv6範囲のままで IPv4 の接続元に一致しないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 60件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test to `rporea::behind_proxy::Cidr`: a bare `::ffff:10.0.0.5` is treated as the single IPv4 host 10.0.0.5, and `::ffff:0.0.0.0/95`, one bit shorter than the 96-bit mapped prefix, stays a plain IPv6 range and never matches an IPv4 peer. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 60 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-08 追記: 接頭辞の「.」「...」・DEL文字の試験(自動の小さな保守) / Prefix dot and DEL test (small automated maintenance)
+- **日本語**: `rporea::behind_proxy` に、`X-Forwarded-Prefix` の単独の `.`(`/a/./b`)は保たれ、`...` を含む値と DEL(0x7f)を含む値は捨てられることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 62件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test to `rporea::behind_proxy`: a single `.` segment in `X-Forwarded-Prefix` (`/a/./b`) is kept, while a value containing `...` or a DEL character (0x7f) is dropped. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 62 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
