@@ -949,4 +949,24 @@ mod tests {
         let c95 = Cidr::parse("::ffff:0.0.0.0/95").unwrap();
         assert!(!c95.contains("10.0.0.5".parse().unwrap()));
     }
+
+    #[test]
+    fn garbage_xff_keeps_peer_but_proto_host_and_prefix_are_still_honoured() {
+        let list = Cidr::parse_list("10.0.0.0/8").unwrap();
+        let peer: IpAddr = "10.0.0.2".parse().unwrap();
+        let o = resolve(
+            peer,
+            hdr(&[
+                ("x-forwarded-for", "not-an-ip"),
+                ("x-forwarded-proto", "https"),
+                ("x-forwarded-host", "site.example"),
+                ("x-forwarded-prefix", "/app"),
+            ]),
+            &list,
+        );
+        assert_eq!(o.client_ip, peer);
+        assert!(o.https);
+        assert_eq!(o.host.as_deref(), Some("site.example"));
+        assert_eq!(o.prefix, "/app");
+    }
 }
