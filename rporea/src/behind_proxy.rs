@@ -981,4 +981,13 @@ mod tests {
         // DEL (0x7f) is a control character and is rejected.
         assert_eq!(p("/a\u{7f}b"), "");
     }
+
+    #[test]
+    fn cidr_slash_1_splits_the_ipv4_space_in_half() {
+        let c = Cidr::parse("128.0.0.0/1").unwrap();
+        assert!(c.contains("128.0.0.0".parse().unwrap()));
+        assert!(c.contains("255.255.255.255".parse().unwrap()));
+        assert!(!c.contains("127.255.255.255".parse().unwrap()));
+        assert!(!c.contains("0.0.0.0".parse().unwrap()));
+    }
 }
