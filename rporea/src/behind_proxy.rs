@@ -1057,4 +1057,20 @@ mod tests {
         // Tab-only entries count as blank too.
         assert_eq!(Cidr::parse_list("\t,::1").unwrap().len(), 1);
     }
+
+    #[test]
+    fn blank_proto_and_prefix_from_trusted_peer_mean_http_and_no_prefix() {
+        let list = Cidr::parse_list("127.0.0.1").unwrap();
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        // Whitespace-only values are ignored: plain http, empty prefix, Host kept.
+        let o = resolve(
+            peer,
+            hdr(&[("x-forwarded-proto", "   "), ("x-forwarded-prefix", "   "), ("host", "app.example")]),
+            &list,
+        );
+        assert!(!o.https);
+        assert_eq!(o.prefix, "");
+        assert_eq!(o.host.as_deref(), Some("app.example"));
+        assert_eq!(o.client_ip, peer);
+    }
 }
