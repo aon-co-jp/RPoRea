@@ -1073,4 +1073,19 @@ mod tests {
         assert_eq!(o.host.as_deref(), Some("app.example"));
         assert_eq!(o.client_ip, peer);
     }
+
+    #[test]
+    fn forwarded_host_trailing_comma_and_ipv6_loopback_peer() {
+        let list = Cidr::parse_list("::1").unwrap();
+        let peer: IpAddr = "::1".parse().unwrap();
+        // A trailing comma still yields the first host value.
+        let o = resolve(
+            peer,
+            hdr(&[("x-forwarded-host", "app.example,"), ("x-forwarded-for", " 2001:DB8::7 ")]),
+            &list,
+        );
+        assert_eq!(o.host.as_deref(), Some("app.example"));
+        // Surrounding spaces and upper-case hex parse to the same IPv6 client.
+        assert_eq!(o.client_ip, "2001:db8::7".parse::<IpAddr>().unwrap());
+    }
 }
