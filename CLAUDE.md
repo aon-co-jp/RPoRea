@@ -1222,3 +1222,7 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `rporea::behind_proxy::Cidr` に、`0.0.0.0/32` と `::/128` がちょうど1アドレスにだけ一致し、`/128` は IPv4 に一致しないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 69件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test to `rporea::behind_proxy::Cidr`: `0.0.0.0/32` and `::/128` each match exactly one address, and a `/128` never matches an IPv4 address. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 69 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-09 追記: parse_list の空項目の試験(自動の小さな保守) / parse_list blank-entry test (small automated maintenance)
+- **日本語**: `Cidr::parse_list` が、空・空白・タブだけの項目は飛ばし、その後ろの不正項目はエラーにすることの試験を足しました(動作変更なし)。兄弟の open-web-server が無い環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し70件成功(`cargo test --workspace` は未実行)。日本語と英語のみ書き、翻訳文書は更新していないため、他言語はネイティブ確認前の扱いのままです。
+- **English**: Added a test that `Cidr::parse_list` skips blank, space-only and tab-only entries and still errors on a bad entry after them. No behavior changed. open-web-server is missing here, so I ran the pure-logic part alone with `rustc --test` (70 pass); `cargo test --workspace` was not run. Only Japanese and English were written; no translated documents were updated, so other languages remain not native-checked.
