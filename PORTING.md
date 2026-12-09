@@ -1081,4 +1081,7 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 ## 2026-12-09 追記: IPv6 /48 CIDR の境界の試験(自動の小さな保守) / IPv6 /48 CIDR boundary test (small automated maintenance)
 - **日本語**: `rporea::behind_proxy::Cidr` に、`2001:db8:1::/48` が自分のネットワーク全体(先頭〜末尾)にだけ一致し、隣の /48 や IPv4 には一致しないことの試験を足しました(動作変更なし)。兄弟の open-web-server が無い環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し73件成功(`cargo test --workspace` は未実行)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test that `2001:db8:1::/48` matches exactly its own network (first to last address) and neither the neighbouring /48 nor any IPv4 address. No behavior changed. open-web-server is missing here, so I ran the pure-logic part alone with `rustc --test` (73 pass); `cargo test --workspace` was not run. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+## 2026-12-09 繰り返された X-Forwarded-* 行の結合 / Joining repeated X-Forwarded-* lines
+- **日本語**: `behind_proxy::apply` は同名ヘッダーの全行をカンマで結合して読むようになりました(`joined_header`)。移植するときも、最初の1行だけを読まないでください。未了: `Forwarded`(RFC 7239)、実 nginx/Apache での確認。
+- **English**: `behind_proxy::apply` now joins all lines of a repeated header with commas (`joined_header`). When porting, do not read only the first line. Open: `Forwarded` (RFC 7239) and a check through real nginx/Apache.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
