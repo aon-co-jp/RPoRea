@@ -1012,4 +1012,16 @@ mod tests {
         assert!(!c.contains("10.0.1.0".parse().unwrap()));
         assert!(!c.contains("9.255.255.255".parse().unwrap()));
     }
+
+    #[test]
+    fn uppercase_mapped_hop_is_trusted_and_all_mapped_chain_gives_leftmost() {
+        let list = Cidr::parse_list("127.0.0.1, 10.0.0.0/8").unwrap();
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        // An upper-case IPv4-mapped hop inside the trusted range is skipped like a plain IPv4 hop.
+        let o = resolve(peer, hdr(&[("x-forwarded-for", "1.2.3.4, ::FFFF:10.0.0.5")]), &list);
+        assert_eq!(o.client_ip, "1.2.3.4".parse::<IpAddr>().unwrap());
+        // When every hop is a trusted (mapped) address, the leftmost one is the client.
+        let o = resolve(peer, hdr(&[("x-forwarded-for", "::ffff:10.0.0.9, ::FFFF:10.0.0.5")]), &list);
+        assert_eq!(o.client_ip, "::ffff:10.0.0.9".parse::<IpAddr>().unwrap());
+    }
 }
