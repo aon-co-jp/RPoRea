@@ -1098,4 +1098,13 @@ mod tests {
         assert!(!c.contains("2001:db8:0:ffff::1".parse().unwrap()));
         assert!(!c.contains("10.0.0.1".parse().unwrap()));
     }
+
+    #[test]
+    fn untrusted_middle_hop_is_the_client_even_with_trusted_hop_on_the_right() {
+        let get = hdr(&[("x-forwarded-for", "1.1.1.1, 2.2.2.2, 10.0.0.9")]);
+        let o = resolve("127.0.0.1".parse().unwrap(), get, &t());
+        assert_eq!(o.client_ip, "2.2.2.2".parse::<IpAddr>().unwrap());
+        assert!(!o.https);
+        assert_eq!(o.prefix, "");
+    }
 }
