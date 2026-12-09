@@ -1067,3 +1067,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `rporea::behind_proxy::resolve` に、`X-Forwarded-For` の大文字の IPv4射影IPv6ホップ(`::FFFF:10.0.0.5`)が信頼範囲なら飛ばされること、全ホップが射影の信頼アドレスなら最左がクライアントになることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 67件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test to `rporea::behind_proxy::resolve`: an upper-case IPv4-mapped IPv6 hop (`::FFFF:10.0.0.5`) inside the trusted range is skipped in `X-Forwarded-For`, and when every hop is a trusted mapped address the leftmost one is the client. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 67 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-09 追記: CIDR /32・/128 の試験(自動の小さな保守) / CIDR /32 and /128 test (small automated maintenance)
+- **日本語**: `rporea::behind_proxy::Cidr` に、`0.0.0.0/32` と `::/128` がちょうど1アドレスにだけ一致し、`/128` は IPv4 に一致しないことの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 69件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test to `rporea::behind_proxy::Cidr`: `0.0.0.0/32` and `::/128` each match exactly one address, and a `/128` never matches an IPv4 address. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 69 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.

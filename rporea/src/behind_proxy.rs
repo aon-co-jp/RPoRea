@@ -1036,4 +1036,16 @@ mod tests {
         let o = resolve(peer, hdr(&[("x-forwarded-for", "6.6.6.6, 1.2.3.4, 127.0.0.1")]), &list);
         assert_eq!(o.client_ip, "1.2.3.4".parse::<IpAddr>().unwrap());
     }
+
+    #[test]
+    fn slash_32_and_slash_128_match_only_the_exact_host() {
+        let c = Cidr::parse("0.0.0.0/32").unwrap();
+        assert!(c.contains("0.0.0.0".parse().unwrap()));
+        assert!(!c.contains("0.0.0.1".parse().unwrap()));
+        let c = Cidr::parse("::/128").unwrap();
+        assert!(c.contains("::".parse().unwrap()));
+        assert!(!c.contains("::1".parse().unwrap()));
+        // A /128 never matches an IPv4 address.
+        assert!(!c.contains("0.0.0.0".parse().unwrap()));
+    }
 }
