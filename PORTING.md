@@ -1077,3 +1077,8 @@ Status: RPoem and Reaxt combined (Rust first, with a C ABI). Recently behind_pro
 - **日本語**: `rporea::behind_proxy::resolve` に、信頼プロキシからの `X-Forwarded-Proto`・`X-Forwarded-Prefix` が空白だけのとき、http・接頭辞なしとなり `Host` と接続元が保たれることの試験を足しました(動作変更なし。`cargo test -p rporea --lib behind_proxy` 70件成功)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
 - **English**: I added a test to `rporea::behind_proxy::resolve`: when a trusted proxy sends whitespace-only `X-Forwarded-Proto` and `X-Forwarded-Prefix`, the request is plain http with no prefix, and `Host` and the peer are kept. No behavior changed. `cargo test -p rporea --lib behind_proxy`: 70 pass. Still open: reading `Forwarded` (RFC 7239) is not implemented.
 - English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.
+
+## 2026-12-09 追記: IPv6 /48 CIDR の境界の試験(自動の小さな保守) / IPv6 /48 CIDR boundary test (small automated maintenance)
+- **日本語**: `rporea::behind_proxy::Cidr` に、`2001:db8:1::/48` が自分のネットワーク全体(先頭〜末尾)にだけ一致し、隣の /48 や IPv4 には一致しないことの試験を足しました(動作変更なし)。兄弟の open-web-server が無い環境のため、hyper 依存部を除いた純粋なロジックを `rustc --test` で単独実行し73件成功(`cargo test --workspace` は未実行)。未了: `Forwarded`(RFC 7239)自体の対応は未実装。
+- **English**: I added a test that `2001:db8:1::/48` matches exactly its own network (first to last address) and neither the neighbouring /48 nor any IPv4 address. No behavior changed. open-web-server is missing here, so I ran the pure-logic part alone with `rustc --test` (73 pass); `cargo test --workspace` was not run. Still open: reading `Forwarded` (RFC 7239) is not implemented.
+- English: AI-translated and AI-reviewed for native fluency; not yet checked by a human native speaker.

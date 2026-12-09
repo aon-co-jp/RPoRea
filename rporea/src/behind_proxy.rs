@@ -1088,4 +1088,14 @@ mod tests {
         // Surrounding spaces and upper-case hex parse to the same IPv6 client.
         assert_eq!(o.client_ip, "2001:db8::7".parse::<IpAddr>().unwrap());
     }
+
+    #[test]
+    fn ipv6_slash_48_covers_exactly_its_network() {
+        let c = Cidr::parse("2001:db8:1::/48").unwrap();
+        assert!(c.contains("2001:db8:1::".parse().unwrap()));
+        assert!(c.contains("2001:db8:1:ffff:ffff:ffff:ffff:ffff".parse().unwrap()));
+        assert!(!c.contains("2001:db8:2::".parse().unwrap()));
+        assert!(!c.contains("2001:db8:0:ffff::1".parse().unwrap()));
+        assert!(!c.contains("10.0.0.1".parse().unwrap()));
+    }
 }
