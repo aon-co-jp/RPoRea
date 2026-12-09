@@ -1048,4 +1048,13 @@ mod tests {
         // A /128 never matches an IPv4 address.
         assert!(!c.contains("0.0.0.0".parse().unwrap()));
     }
+
+    #[test]
+    fn parse_list_skips_blank_entries_but_rejects_after_them() {
+        let l = Cidr::parse_list("10.0.0.0/8,, ,127.0.0.1").unwrap();
+        assert_eq!(l.len(), 2);
+        assert_eq!(Cidr::parse_list("10.0.0.0/8,,nope").unwrap_err(), "nope");
+        // Tab-only entries count as blank too.
+        assert_eq!(Cidr::parse_list("\t,::1").unwrap().len(), 1);
+    }
 }
