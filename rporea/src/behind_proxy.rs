@@ -1024,4 +1024,16 @@ mod tests {
         let o = resolve(peer, hdr(&[("x-forwarded-for", "::ffff:10.0.0.9, ::FFFF:10.0.0.5")]), &list);
         assert_eq!(o.client_ip, "::ffff:10.0.0.9".parse::<IpAddr>().unwrap());
     }
+
+    #[test]
+    fn repeated_untrusted_client_entries_pick_the_rightmost_and_ignore_nothing_left() {
+        let list = Cidr::parse_list("127.0.0.1").unwrap();
+        let peer: IpAddr = "127.0.0.1".parse().unwrap();
+        // The same untrusted address repeated: the rightmost untrusted hop is the client.
+        let o = resolve(peer, hdr(&[("x-forwarded-for", "1.2.3.4, 1.2.3.4")]), &list);
+        assert_eq!(o.client_ip, "1.2.3.4".parse::<IpAddr>().unwrap());
+        // A forged left entry never wins over the rightmost untrusted one.
+        let o = resolve(peer, hdr(&[("x-forwarded-for", "6.6.6.6, 1.2.3.4, 127.0.0.1")]), &list);
+        assert_eq!(o.client_ip, "1.2.3.4".parse::<IpAddr>().unwrap());
+    }
 }
