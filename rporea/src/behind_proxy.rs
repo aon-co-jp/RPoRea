@@ -1003,4 +1003,13 @@ mod tests {
         assert_eq!(o.prefix, "/.");
         assert_eq!(strip_prefix("/./x", &o.prefix), "/x");
     }
+
+    #[test]
+    fn mapped_slash_120_acts_like_ipv4_slash_24() {
+        let c = Cidr::parse("::ffff:10.0.0.0/120").unwrap();
+        assert!(c.contains("10.0.0.0".parse().unwrap()));
+        assert!(c.contains("10.0.0.255".parse().unwrap()));
+        assert!(!c.contains("10.0.1.0".parse().unwrap()));
+        assert!(!c.contains("9.255.255.255".parse().unwrap()));
+    }
 }
