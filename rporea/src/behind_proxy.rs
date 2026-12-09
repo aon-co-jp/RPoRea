@@ -141,6 +141,14 @@ pub const PREFIX_HEADER: &str = "x-rporea-prefix";
 
 const FORWARDED: [&str; 5] = ["x-forwarded-for", "x-forwarded-proto", "x-forwarded-host", "x-forwarded-prefix", "forwarded"];
 
+/// Join every line of a repeated header with ", " (RFC 9110: repeated lines equal one comma-joined line).
+/// Reading only the first line would let a client-sent line hide the one a proxy appended.
+fn joined_header(h: &hyper::HeaderMap, name: &str) -> Option<String> {
+    let mut it = h.get_all(name).iter().filter_map(|v| v.to_str().ok()).peekable();
+    it.peek()?;
+    Some(it.collect::<Vec<_>>().join(", "))
+}
+
 /// Rewrite one request in place: resolve the origin from the TCP peer (`PeerAddr`) and trusted proxies,
 /// store it as an extension, set `x-rporea-*` headers, and drop every `X-Forwarded-*` header so
 /// a client can never spoof them past this point. The resolved host replaces `Host`.
@@ -152,7 +160,7 @@ pub fn apply(req: &mut crate::poem::Request, trusted: &[Cidr]) -> Origin {
         .map(|p| p.0.ip())
         .unwrap_or(IpAddr::from([0, 0, 0, 0]));
     let headers = req.headers().clone();
-    let origin = resolve(peer, |k| headers.get(k).and_then(|v| v.to_str().ok()).map(str::to_string), trusted);
+    let origin = resolve(peer, |k| joined_header(&headers, k), trusted);
     let h = req.headers_mut();
     // Drop every X-Forwarded-* (Apache also adds X-Forwarded-Server), Forwarded, and our own x-rporea-*.
     let drop: Vec<HeaderName> = h
@@ -1106,5 +1114,19 @@ mod tests {
         assert_eq!(o.client_ip, "2.2.2.2".parse::<IpAddr>().unwrap());
         assert!(!o.https);
         assert_eq!(o.prefix, "");
+    }
+
+    #[test]
+    fn repeated_header_lines_are_joined_so_the_proxy_appended_line_decides() {
+        let mut h = hyper::HeaderMap::new();
+        h.append("x-forwarded-for", "6.6.6.6".parse().unwrap());
+        h.append("x-forwarded-for", "198.51.100.7, 10.1.1.1".parse().unwrap());
+        assert_eq!(
+            joined_header(&h, "x-forwarded-for").as_deref(),
+            Some("6.6.6.6, 198.51.100.7, 10.1.1.1")
+        );
+        assert_eq!(joined_header(&h, "x-forwarded-proto"), None);
+        let o = resolve("127.0.0.1".parse().unwrap(), |k| joined_header(&h, k), &t());
+        assert_eq!(o.client_ip, "198.51.100.7".parse::<IpAddr>().unwrap());
     }
 }
