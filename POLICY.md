@@ -764,3 +764,21 @@ A execução agendada do `docs-latest` (evento `schedule`) teve sucesso às 21:0
 ## 2026-11-28 追記: Apache の TLS 終端・h2c・起動待ちの確認 / Apache TLS termination, h2c and startup wait verified
 - **日本語**: `scripts-proxy-test.sh` に、Apache(mod_ssl、127.0.0.1:18444)が https を終端して RPoRea へ渡す経路を足し、`whoami` 例が `client=9.9.9.9 proto=https xff_leaked=false` を返すことを WSL(Ubuntu-24.04)で確認しました。RPoRea へ h2c(HTTP/2 平文、`curl --http2-prior-knowledge`)で直接つなぎ、HTTP/2 で応答することも確認しました。固定の待ち時間をやめ、各サーバーが応答するまで待つようにしたので、起動の競合は起きません(1回で全項目成功)。証明書は systemd の PrivateTmp で `/tmp` が見えないため `/etc/ssl/rporea-test/` に置き、Apache の `Listen 443` は試験中は無効にして 127.0.0.1 だけで待ち受けます。**未確認**: nginx を経由した h2c(nginx は h2c の上流へは `grpc_pass` でしか送れないため対象外)。
 - **English**: `scripts-proxy-test.sh` now also has Apache (mod_ssl, 127.0.0.1:18444) terminate https in front of RPoRea; the `whoami` example returned `client=9.9.9.9 proto=https xff_leaked=false` in WSL (Ubuntu-24.04). A direct h2c connection to RPoRea (cleartext HTTP/2, `curl --http2-prior-knowledge`) also answered over HTTP/2. Fixed sleeps were replaced by waiting until each server answers, so the startup race is gone (every check passed on the first run). The certificate lives in `/etc/ssl/rporea-test/` because systemd's PrivateTmp hides `/tmp` from Apache, and Apache's `Listen 443` is disabled during the test so it binds 127.0.0.1 only. **Unverified**: h2c through nginx (out of scope: nginx sends to an h2c upstream only via `grpc_pass`).
+
+## 2026-12-12 追記: Mojo から Reaxt のページ(rporea_page) / Reaxt SSR pages from Mojo
+
+**日本語**
+- RMojo の試験を最新の `origin/main`(別の作業コピー)で再実行: Rust 16件成功、変換器 `test_py2mojo.py` は WSL で13件(1件は飛ばし)成功。F:\RMojo 本体は別セッションが編集中のため触っていません。
+- RPoRea の C ABI に `rporea_page(builder, path, tree_json)` を追加。Mojo・Python・C から、Reaxt のサーバー側描画のページを登録できる。木は文字列=テキスト、`["tag",{属性},子…]`=要素。テキストと属性値はエスケープされ、`on*` 属性と不正な名前は出力しない。JSON は RJSON の軽量版(serde_json 不使用、1MiB・深さ64・重複キー拒否)。不正な入力は `RPOREA_E_ARG`(-5)。
+- 実測(WSL Ubuntu-24.04、Mojo 1.2.0): `rporea-ffi` の Rust 試験3件成功。Mojo の `test_page.mojo`(`<Mojo>` が `&lt;Mojo&gt;` で返り200)、`test_rporea.mojo`、`test_callback.mojo` すべて ALL OK。
+- 未了: RMojo(Python 構文)から `rporea_page` を呼ぶ見本、状態を持つ部品、COBOL・C・C#・F#・Perl・PHP・Ruby などとの相互変換の拡充(各変換器の PORTING.md の「次」を参照)。
+
+**English**
+- Re-ran RMojo's tests on a fresh copy of `origin/main`: 16 Rust tests pass and the converter's `test_py2mojo.py` passes 13 tests on WSL (1 skipped). F:\RMojo itself is being edited by another session and was not touched.
+- RPoRea's C ABI gained `rporea_page(builder, path, tree_json)`: Mojo, Python and C can register Reaxt server-side-rendered pages. A tree is a string (text) or `["tag",{attrs},children…]` (element). Text and attribute values are escaped; `on*` attributes and invalid names are not emitted. JSON is read with RJSON's light parser (no serde_json; 1 MiB, depth 64, duplicate keys rejected). Bad input returns `RPOREA_E_ARG` (-5).
+- Measured (WSL Ubuntu-24.04, Mojo 1.2.0): 3 Rust tests of `rporea-ffi` pass; Mojo `test_page.mojo` (`<Mojo>` comes back as `&lt;Mojo&gt;`, 200), `test_rporea.mojo` and `test_callback.mojo` all print ALL OK.
+- Open: a sample calling `rporea_page` from RMojo (Python syntax), stateful components, and wider conversions among COBOL, C, C#, F#, Perl, PHP, Ruby and others (see the "next" items in each converter's PORTING.md).
+
+**引っ越し可能な再開メッセージ / Portable resume message**
+- 日本語: 前の続きです。`F:\runo\PORTING.md` 末尾「Mojo から Reaxt のページ」を読み、RMojo から `rporea_page` を呼ぶ見本と、各変換器(RMojo・pl2pl・2RPoRea・2RFastAPI・RKintone)の「次」を確認なしで進めてください。F:\RMojo は別セッションが編集中なので、`git status` が汚れていれば触らず別の作業コピーで。実測してから完了、秘密は書かない、新RESTなし、返答は日本語のみ。
+- English: Continuing. Read "Reaxt SSR pages from Mojo" at the end of `F:\runo\PORTING.md`; do a sample calling `rporea_page` from RMojo and the "next" items of each converter without asking. F:\RMojo may be edited by another session: if `git status` is dirty, use a separate working copy. Verify before done, no secrets, no new REST, reply in Japanese.

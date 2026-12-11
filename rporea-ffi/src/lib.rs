@@ -1,15 +1,18 @@
 //! RPoRea の C ABI。**どの言語からも同じ共有ライブラリ(`rporea_ffi.dll` / `librporea_ffi.so`)を呼ぶ**:
 //! Python(`ctypes`)・Mojo(FFI)・RMojo(Python構文)・C/C++ など。Rust からは `rporea` を直接使う。
 //!
-//! 公開するもの(まず最小): 静的な応答(HTML・JSON・画像など)の登録、Connect メソッド
-//! (`POST /pkg.Service/Method`)のコールバック登録、起動。ページを部品(VNode)で組む Reaxt の機能は、Rust 側から使う。
+//! 公開するもの(まず最小): 静的な応答(HTML・JSON・画像など)の登録、Reaxt の SSR ページ(`rporea_page`)、Connect メソッド
+//! (`POST /pkg.Service/Method`)のコールバック登録、起動。状態を持つ部品やハイドレーションは、Rust 側から使う。
 //!
 //! 約束(安全):
 //! - すべての関数は、ヌルや不正なUTF-8を受けても落ちず、負の値(エラー)を返す。
 //! - `Builder` は1つのスレッドから使う。`rporea_start`/`rporea_serve` は `Builder` を消費する(その後は使えない)。
 //! - コールバックはサーバーのワーカースレッドから呼ばれる。スレッド安全性は呼び出し側(C/Python等)の責任。
+use rjson::{parse_light_secure, LightLimits, LightValue};
 use rporea::reaxt::app::App;
 use rporea::reaxt::backend::{Denied, Module};
+use rporea::reaxt::react::VNode;
+use rporea::reaxt::RenderMode;
 use std::ffi::{c_char, c_void, CStr};
 use std::sync::Arc;
 
@@ -23,6 +26,8 @@ pub const RPOREA_E_NULL: i32 = -1;
 pub const RPOREA_E_UTF8: i32 = -2;
 pub const RPOREA_E_CONSUMED: i32 = -3;
 pub const RPOREA_E_START: i32 = -4;
+/// 引数の内容が不正(パス・画面の木)。
+pub const RPOREA_E_ARG: i32 = -5;
 
 /// コールバック: `body`(JSON、UTF-8、`body_len`バイト)を受け、`out`(容量`out_cap`)へ応答を書き、
 /// 書いた長さを返す。負の値は失敗(`-403` ならHTTP 403、400〜599の範囲に丸める)。
@@ -136,6 +141,63 @@ pub extern "C" fn rporea_method(
     })
 }
 
+/// Reaxt のページ(サーバー側描画)を `GET path` に登録する。`tree_json` は画面の木:
+/// 文字列はテキスト、`["タグ", {属性}, 子...]` は要素(属性のオブジェクトは省略できる)。
+/// 描画は Reaxt の SSR(テキストと属性値はエスケープ、`on*` 属性と不正な名前は出力しない)。
+/// JSON は RJSON の上限つき読み取り(1 MiB・深さ64・重複キー拒否)。
+#[no_mangle]
+pub extern "C" fn rporea_page(b: *mut Builder, path: *const c_char, tree_json: *const c_char) -> i32 {
+    let (path, json) = match (s(path), s(tree_json)) {
+        (Ok(p), Ok(j)) => (p, j),
+        (Err(e), _) | (_, Err(e)) => return e,
+    };
+    let Some(file) = page_file(path) else { return RPOREA_E_ARG };
+    let tree = match parse_light_secure(json, &LightLimits::small()) {
+        Ok(v) => v,
+        Err(_) => return RPOREA_E_ARG,
+    };
+    let Some(node) = to_node(&tree) else { return RPOREA_E_ARG };
+    // VNode はスレッド間で持ち回らず、要求ごとに木から組み直す。
+    drop(node);
+    with_app(b, move |a| {
+        a.page(&file, RenderMode::Ssr, move |_| to_node(&tree).unwrap_or_else(|| VNode::text("")))
+    })
+}
+
+/// URL のパスを Reaxt のページ規約のファイル名にする(`/` → `index.rs`)。固定のパスだけを受ける。
+fn page_file(path: &str) -> Option<String> {
+    let rest = path.strip_prefix('/')?;
+    if rest.is_empty() {
+        return Some("index.rs".to_string());
+    }
+    let ok = rest.split('/').all(|seg| {
+        !seg.is_empty()
+            && seg != "index"
+            && !seg.starts_with('_')
+            && seg.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    });
+    ok.then(|| format!("{rest}.rs"))
+}
+
+fn to_node(v: &LightValue) -> Option<VNode> {
+    if let Some(t) = v.as_str() {
+        return Some(VNode::text(t));
+    }
+    let items = v.as_array()?;
+    let mut el = VNode::element(items.first()?.as_str()?.to_string());
+    let mut children = &items[1..];
+    if let Some(attrs) = children.first().and_then(|c| c.as_object()) {
+        for (k, val) in attrs {
+            el = el.attr(k.clone(), val.as_str()?.to_string());
+        }
+        children = &children[1..];
+    }
+    for c in children {
+        el = el.child(to_node(c)?);
+    }
+    Some(el.build())
+}
+
 fn take_app(b: *mut Builder) -> Result<App, i32> {
     if b.is_null() {
         return Err(RPOREA_E_NULL);
@@ -246,6 +308,32 @@ mod tests {
         assert!(r.starts_with("HTTP/1.1 200") && r.ends_with("{\"echo\":{\"a\":1}}"), "{r}");
         let r = http(port, "POST /demo.v1.Echo/Nope HTTP/1.1\r\nhost: x\r\ncontent-length: 2\r\nconnection: close\r\n\r\n{}");
         assert!(r.starts_with("HTTP/1.1 403"), "{r}");
+    }
+
+    #[test]
+    fn page_renders_a_tree_with_reaxt_and_rejects_bad_input() {
+        let title = CString::new("ffi page").unwrap();
+        let b = rporea_new(title.as_ptr());
+        let page = |b, path: &str, tree: &str| {
+            let (p, t) = (CString::new(path).unwrap(), CString::new(tree).unwrap());
+            rporea_page(b, p.as_ptr(), t.as_ptr())
+        };
+        assert_eq!(page(b, "/", r#"["main",{"class":"a","onclick":"x()"},["h1","<Mojo>"],"t"]"#), RPOREA_OK);
+        assert_eq!(page(b, "/a/b", r#"["p","sub"]"#), RPOREA_OK);
+        for bad in ["a", "/_x", "/[id]", "/a/", "/index"] {
+            assert_eq!(page(b, bad, r#""x""#), RPOREA_E_ARG, "{bad}");
+        }
+        for bad in ["[", "1", "[]", "[1]", r#"["p",{"a":1}]"#] {
+            assert_eq!(page(b, "/z", bad), RPOREA_E_ARG, "{bad}");
+        }
+        let port = rporea_start(b, 0);
+        assert!(port > 0, "{port}");
+        let get = |p: &str| http(port, &format!("GET {p} HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n"));
+        let r = get("/");
+        assert!(r.starts_with("HTTP/1.1 200"), "{r}");
+        assert!(r.contains(r#"<main class="a"><h1>&lt;Mojo&gt;</h1>t</main>"#), "{r}");
+        assert!(!r.contains("onclick"), "{r}");
+        assert!(get("/a/b").contains("<p>sub</p>"));
     }
 
     #[test]

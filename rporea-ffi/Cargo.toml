@@ -12,3 +12,4 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 rporea = { path = "../rporea" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+rjson = { path = "../../RJSON", default-features = false }
