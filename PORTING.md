@@ -1,5 +1,29 @@
 # RPoRea お引越し・再開
 
+## RGraphQL の移植と検証 / Porting and testing RGraphQL
+
+`rporea::RGraphQL` と `rporea::persisted_queries` は RPoem と同じ実装です。アプリケーションが登録処理を呼び出す必要があります。
+
+`rporea::RGraphQL` and `rporea::persisted_queries` refer to RPoem’s implementation. Applications must invoke registration explicitly.
+
+以下のリポジトリを同じ親ディレクトリに配置し、`RPoRea` のルートで実行します。
+
+Check out the following repositories as siblings and run the commands from `RPoRea`.
+
+`RPoRea, Reaxt, RPoem, RJSON, open-web-server, RS-SmartTCP, open-raid-z, open-cpu, open-cuda, open-directx`
+
+```sh
+cargo test -p rporea -p rporea-ffi
+```
+
+移植時は旧関数と新しい入口で同じ Query と Mutation を比較します。Subscription の構文は新しい入口で検証します。同梱版の更新では `crates/rgraphql/SOURCE` の参照先とソースを照合してください。両方の保存処理で未定義変数や構文エラーを拒否し、ハッシュから旧文書を復元できることを確認します。
+
+Compare query and mutation results through both APIs. Test subscription parsing through the new facade. For bundled builds, compare sources against `crates/rgraphql/SOURCE`. Verify rejection of undefined variables and syntax errors on both write paths and confirm retrieval by existing hashes.
+
+パーサー比較は正常7例の操作数とフラグメント数、不正3例の拒否を対象とします。実行結果の完全一致や通信性能を保証する試験ではありません。
+
+Parser comparison covers operation and fragment counts for seven valid inputs and rejection of three malformed inputs. It does not establish execution parity or throughput.
+
 兄弟ディレクトリに `Reaxt` `RPoem` `open-cosmo` `open-web-server`(RPoem が依存)を clone してから始める。
 
 ## 日本語

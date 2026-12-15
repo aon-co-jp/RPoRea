@@ -6,6 +6,9 @@
 //!   `serve` はそれを待って起動し続ける(`start` はアドレスとハンドルを返す=試験・停止制御向け)。
 //!
 //! 3姉妹(Reaxt・RPoRea・open-cosmo)は常に同時開発する(`docs/THREE-SISTERS.md`)。
+/// RPoem's bundled open-cosmo trusted operations and RGraphQL preflight.
+pub use open_runo_persisted_queries as persisted_queries;
+pub use open_runo_persisted_queries::{RGraphQL, RGraphQLError};
 pub use open_runo_poem_compat as poem;
 pub mod behind_proxy;
 pub use reaxt;

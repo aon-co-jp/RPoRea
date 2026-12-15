@@ -7,6 +7,7 @@ license = "Apache-2.0 OR MIT"
 repository = "https://github.com/aon-co-jp/RPoRea"
 
 [dependencies]
+open-runo-persisted-queries = { path = "../../RPoem/crates/open-runo-persisted-queries" }
 # 3姉妹(Reaxt・RPoem・open-cosmo)は兄弟ディレクトリに置く: F:\Reaxt F:\RPoem F:\open-cosmo
 reaxt = { path = "../../Reaxt" }
 reaxt-rpoem = { path = "../../Reaxt/reaxt-rpoem" }
