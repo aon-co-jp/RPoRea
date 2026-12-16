@@ -816,3 +816,9 @@ cargo test -p rporea --test rpoem_interop
 The shared database test runs in memory. Validate persistent storage and network deployment separately.
 
 共有データベースのテストはメモリ上で実施しました。永続ストレージとネットワーク経由の運用は別途検証します。
+
+## 2026-12-16 / Distribution checks / 配布物の検証
+
+Keep the full workspace count separate from the standalone RPoem test count.
+
+ワークスペースの件数と RPoem 単体の試験件数は分けて記録します。

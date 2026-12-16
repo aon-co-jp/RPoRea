@@ -1125,3 +1125,9 @@ cargo test -p rporea --test rpoem_interop
 The workspace passed 86 tests. Two additional tests in `17823c4` verified route type compatibility and bidirectional trusted query lookup. The pl2pl static heading passed Rust type checking.
 
 ワークスペースで86件が合格しました。`17823c4` の追加テスト2件でルート型の互換性と登録済みクエリの双方向参照を確認しました。pl2pl の静的見出しも Rust の型検査に合格しました。
+
+## 2026-12-16 / Distribution checks / 配布物の検証
+
+The workspace passed 88 tests, including the two RPoem integration tests and three FFI tests.
+
+RPoem 連携2件と FFI 3件を含むワークスペースのテスト88件が合格しました。
