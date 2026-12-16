@@ -1117,3 +1117,9 @@ RPoRea と RPoem の Route 型の一致を確認し、共有メモリ内デー�
 ~~~sh
 cargo test -p rporea --test rpoem_interop
 ~~~
+
+## 2026-12-16 / Work paused / 作業停止時点の記録
+
+The workspace passed 86 tests. Two additional tests in `17823c4` verified route type compatibility and bidirectional trusted query lookup. The pl2pl static heading passed Rust type checking.
+
+ワークスペースで86件が合格しました。`17823c4` の追加テスト2件でルート型の互換性と登録済みクエリの双方向参照を確認しました。pl2pl の静的見出しも Rust の型検査に合格しました。

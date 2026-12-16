@@ -810,3 +810,9 @@ Keep the direct and re-exported types compatible. Reject unregistered operations
 ~~~sh
 cargo test -p rporea --test rpoem_interop
 ~~~
+
+## 2026-12-16 / Work paused / 作業停止時点の記録
+
+The shared database test runs in memory. Validate persistent storage and network deployment separately.
+
+共有データベースのテストはメモリ上で実施しました。永続ストレージとネットワーク経由の運用は別途検証します。
