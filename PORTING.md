@@ -1147,3 +1147,17 @@ The workspace passed 86 tests. Two additional tests in `17823c4` verified route 
 Keep Reaxt and RPoem adjacent to RPoRea. Recheck local dependency resolution after relocation.
 
 Reaxt と RPoem を RPoRea の隣に配置し、移行後にローカル依存の解決を再確認します。
+
+## 2026-12-16 / Distribution checks / 配布物の検証
+
+The workspace passed 88 tests, including the two RPoem integration tests and three FFI tests.
+
+RPoem 連携2件と FFI 3件を含むワークスペースのテスト88件が合格しました。
+
+This run used the local sibling RPoem and Reaxt checkouts.
+
+この試験は隣接する RPoem と Reaxt のローカル作業ツリーを参照しました。
+
+~~~sh
+cargo test --locked --workspace
+~~~
