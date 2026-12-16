@@ -800,3 +800,13 @@ A execução agendada do `docs-latest` (evento `schedule`) teve sucesso às 21:0
 **引っ越し可能な再開メッセージ / Portable resume message**
 - 日本語: 前の続きです。`F:\runo\PORTING.md` 末尾「Mojo から Reaxt のページ」を読み、RMojo から `rporea_page` を呼ぶ見本と、各変換器(RMojo・pl2pl・2RPoRea・2RFastAPI・RKintone)の「次」を確認なしで進めてください。F:\RMojo は別セッションが編集中なので、`git status` が汚れていれば触らず別の作業コピーで。実測してから完了、秘密は書かない、新RESTなし、返答は日本語のみ。
 - English: Continuing. Read "Reaxt SSR pages from Mojo" at the end of `F:\runo\PORTING.md`; do a sample calling `rporea_page` from RMojo and the "next" items of each converter without asking. F:\RMojo may be edited by another session: if `git status` is dirty, use a separate working copy. Verify before done, no secrets, no new REST, reply in Japanese.
+
+## 2026-12-16 / Compatibility checks / 互換性検証
+
+Keep the direct and re-exported types compatible. Reject unregistered operations in Enforce mode.
+
+直接参照する型と再公開する型の互換性を保ち、Enforce モードでは未登録の操作を拒否します。
+
+~~~sh
+cargo test -p rporea --test rpoem_interop
+~~~
