@@ -18,3 +18,4 @@ hyper = "1.10"
 [dev-dependencies]
 open-runo-appserver = { path = "../../RPoem/crates/open-runo-appserver" }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "io-util", "net", "time"] }
+open-runo-db = { path = "../../RPoem/crates/open-runo-db" }
