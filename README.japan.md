@@ -1155,3 +1155,9 @@ Reaxt のページを1つの RPoem ホストで配信します。リクエスト
 ファイルルートは設定が少なく、モジュール属性は担当とガードを明示できますが経路が重複し得ます。
 
 **試行案** — ページはファイル、認可は型付きモジュールで試し、重複経路を拒否してガードの適用漏れを調べます。
+
+## VPS · aruaru-db
+
+VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。
+
+The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.
