@@ -1177,3 +1177,15 @@ Serve the same Reaxt route through RPoem with and without event markers. Check t
 同じ Reaxt ルートをイベント属性の有無で切り替え、RPoem の HTML 応答とブラウザー操作を確認します。
 
 Record the revision, environment, expected and actual results. / 対象コミット、環境、期待値、実測値を記録します。
+
+## RPoRea — proposed migration trial / 移行試験案
+
+Compose a Reaxt page with one RPoem host. Resolve a typed provider per request and pass only display data into an island. Keep `rporea-ffi/src/lib.rs` callbacks separate from browser state.
+
+Test two simultaneous sessions for isolation and check callback lifetime through shutdown.
+
+Reaxt のページを1つの RPoem ホストで配信します。リクエストごとに型付きの依存先を解決し、表示データだけを Island に渡します。`rporea-ffi/src/lib.rs` のコールバックとブラウザー状態は分離します。
+
+同時に2セッションを用意して状態の分離を調べ、終了時までコールバックの寿命を確認します。
+
+[Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm) · [RStd](https://github.com/aon-co-jp/RStd/blob/main/MEMORY.md)

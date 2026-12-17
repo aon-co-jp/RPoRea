@@ -1273,3 +1273,11 @@ Keep request data on the native host and load the browser runtime only where nee
 リクエスト固有のデータ処理はネイティブ側に置き、必要な箇所だけブラウザー実行環境を読み込みます。
 
 Use the checks in [AGENTS.md](AGENTS.md) for Claude, ChatGPT and Codex. / Claude、ChatGPT、Codex で同じ確認手順を使います。
+
+## RPoRea — proposal review / 設計案の確認
+
+Test two simultaneous sessions for isolation and check callback lifetime through shutdown.
+
+同時に2セッションを用意して状態の分離を調べ、終了時までコールバックの寿命を確認します。
+
+Check [PORTING.md](PORTING.md) and [POLICY.md](POLICY.md). Keep proposals separate from measured results. / 設計案と実測結果を区別します。 [AGENTS.md](AGENTS.md)

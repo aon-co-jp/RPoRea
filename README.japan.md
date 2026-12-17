@@ -1143,3 +1143,9 @@ Reaxtの`RenderMode::Auto`はページを一度描画し、対話属性のない
 同じ Reaxt ルートをイベント属性の有無で切り替え、RPoem の HTML 応答とブラウザー操作を確認します。
 
 [PORTING.md](PORTING.md) · [POLICY.md](POLICY.md) · [AGENTS.md](AGENTS.md)
+
+## 設計案
+
+Reaxt のページを1つの RPoem ホストで配信します。リクエストごとに型付きの依存先を解決し、表示データだけを Island に渡します。`rporea-ffi/src/lib.rs` のコールバックとブラウザー状態は分離します。
+
+[Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm) · [RStd](https://github.com/aon-co-jp/RStd/blob/main/MEMORY.md)
