@@ -1147,3 +1147,9 @@ Reaxtの`RenderMode::Auto`はページを一度描画し、対話属性のない
 Serve the same Reaxt route through RPoem with and without event markers. Check the HTML response and browser interaction.
 
 [PORTING.md](PORTING.md) · [POLICY.md](POLICY.md) · [AGENTS.md](AGENTS.md)
+
+## Design proposal
+
+Compose a Reaxt page with one RPoem host. Resolve a typed provider per request and pass only display data into an island. Keep `rporea-ffi/src/lib.rs` callbacks separate from browser state.
+
+[Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm) · [RStd](https://github.com/aon-co-jp/RStd/blob/main/MEMORY.md)
