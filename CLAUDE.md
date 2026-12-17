@@ -1281,3 +1281,11 @@ Test two simultaneous sessions for isolation and check callback lifetime through
 同時に2セッションを用意して状態の分離を調べ、終了時までコールバックの寿命を確認します。
 
 Check [PORTING.md](PORTING.md) and [POLICY.md](POLICY.md). Keep proposals separate from measured results. / 設計案と実測結果を区別します。 [AGENTS.md](AGENTS.md)
+
+## Open choice / 未決の選択肢
+
+Compare a single approach with a hybrid and selective reuse. Explain the added maintenance cost for solo and team projects. Keep the following trial provisional. / 単独採用、併用、長所だけを取り入れる案を比較し、個人・チーム別に保守負担を示します。以下は未決の試行案です。
+
+Try file paths for pages and typed modules for authorization. Reject duplicate routes and test guard coverage.
+
+ページはファイル、認可は型付きモジュールで試し、重複経路を拒否してガードの適用漏れを調べます。

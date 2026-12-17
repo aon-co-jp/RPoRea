@@ -1149,3 +1149,9 @@ Reaxtの`RenderMode::Auto`はページを一度描画し、対話属性のない
 Reaxt のページを1つの RPoem ホストで配信します。リクエストごとに型付きの依存先を解決し、表示データだけを Island に渡します。`rporea-ffi/src/lib.rs` のコールバックとブラウザー状態は分離します。
 
 [Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm) · [RStd](https://github.com/aon-co-jp/RStd/blob/main/MEMORY.md)
+
+## 未決の選択肢
+
+ファイルルートは設定が少なく、モジュール属性は担当とガードを明示できますが経路が重複し得ます。
+
+**試行案** — ページはファイル、認可は型付きモジュールで試し、重複経路を拒否してガードの適用漏れを調べます。
