@@ -1189,3 +1189,17 @@ Reaxt のページを1つの RPoem ホストで配信します。リクエスト
 同時に2セッションを用意して状態の分離を調べ、終了時までコールバックの寿命を確認します。
 
 [Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm) · [RStd](https://github.com/aon-co-jp/RStd/blob/main/MEMORY.md)
+
+## Open choice / 未決の選択肢
+
+File routes reduce setup. Module annotations expose ownership and guards but can duplicate paths.
+
+ファイルルートは設定が少なく、モジュール属性は担当とガードを明示できますが経路が重複し得ます。
+
+**Trial proposal / 試行案**
+
+Try file paths for pages and typed modules for authorization. Reject duplicate routes and test guard coverage.
+
+ページはファイル、認可は型付きモジュールで試し、重複経路を拒否してガードの適用漏れを調べます。
+
+Record the baseline, identical input, observed difference and reversal condition. / 基準構成、共通入力、実測差、元に戻す条件を記録します。

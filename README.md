@@ -1153,3 +1153,9 @@ Serve the same Reaxt route through RPoem with and without event markers. Check t
 Compose a Reaxt page with one RPoem host. Resolve a typed provider per request and pass only display data into an island. Keep `rporea-ffi/src/lib.rs` callbacks separate from browser state.
 
 [Reaxt](https://github.com/aon-co-jp/Reaxt/blob/main/HYBRID.md) · [Rnpm](https://github.com/aon-co-jp/Rnpm) · [RStd](https://github.com/aon-co-jp/RStd/blob/main/MEMORY.md)
+
+## Open choice
+
+File routes reduce setup. Module annotations expose ownership and guards but can duplicate paths.
+
+**Trial proposal** — Try file paths for pages and typed modules for authorization. Reject duplicate routes and test guard coverage.
