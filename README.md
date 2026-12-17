@@ -1159,3 +1159,9 @@ Compose a Reaxt page with one RPoem host. Resolve a typed provider per request a
 File routes reduce setup. Module annotations expose ownership and guards but can duplicate paths.
 
 **Trial proposal** — Try file paths for pages and typed modules for authorization. Reject duplicate routes and test guard coverage.
+
+## VPS · aruaru-db
+
+VPS の通常運用では aruaru-db だけを使います。MongoDB は接続確認用に設定済みで、通常は停止しています。二重書き込みは無効です。
+
+The VPS uses aruaru-db alone. MongoDB is configured for connection tests and stays stopped during normal operation. Dual writes are disabled.
