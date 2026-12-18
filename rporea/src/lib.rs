@@ -12,6 +12,12 @@ pub use open_runo_persisted_queries::{RGraphQL, RGraphQLError};
 pub use open_runo_poem_compat as poem;
 pub mod behind_proxy;
 pub use reaxt;
+pub use reaxt::adaptive;
+
+/// Use the existing Hyper/Tokio host for an application with adaptive pages.
+pub async fn start_adaptive(app: App, addr: impl Into<SocketAddr>) -> std::io::Result<(SocketAddr, tokio::task::JoinHandle<()>)> {
+    start(Arc::new(app.finish()), addr).await
+}
 pub use reaxt_rpoem;
 
 use open_runo_poem_compat::{Server, TcpListener};
@@ -52,6 +58,21 @@ mod tests {
     use reaxt::react::VNode;
     use reaxt::RenderMode;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+    #[tokio::test]
+    async fn adaptive_route_runs_on_rpoem() {
+        let mut spec = adaptive::Page::new("<demo>").asset(adaptive::Source::Wasm, "/mount.js").unwrap();
+        spec.offline = true;
+        spec.private = true;
+        let app = App::new("demo").adaptive_page("index.rs", spec, |_,_| true, |_| VNode::text("hello"));
+        let (addr, task) = start_adaptive(app, ([127,0,0,1],0)).await.unwrap();
+        let mut s = tokio::net::TcpStream::connect(addr).await.unwrap();
+        s.write_all(b"GET / HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n").await.unwrap();
+        let mut out = String::new();
+        s.read_to_string(&mut out).await.unwrap();
+        task.abort();
+        assert!(out.contains("/mount.js") && out.contains("private, no-store") && out.contains("&lt;demo&gt;"), "{out}");
+    }
 
     #[tokio::test]
     async fn reaxt_app_runs_on_rpoem_with_one_call() {

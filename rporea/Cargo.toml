@@ -1,10 +1,13 @@
 [package]
 name = "rporea"
 description = "RPoRea: RPoem + Reaxt の融合。Reaxtのアプリを1行でRPoem上に載せて起動する"
-version = "0.0.1"
+version = "0.0.2"
 edition = "2021"
 license = "Apache-2.0 OR MIT"
 repository = "https://github.com/aon-co-jp/RPoRea"
+
+[features]
+dom_bridge = ["reaxt/dom_bridge"]
 
 [dependencies]
 open-runo-persisted-queries = { path = "../../RPoem/crates/open-runo-persisted-queries" }
