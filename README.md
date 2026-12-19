@@ -2,6 +2,9 @@
 
 # RPoRea
 
+[User guide, development and security](https://easy-web.tokyo/pl2pl/docs/RPoRea-catalog.html)
+
+
 ## RGraphQL の統合と互換性 / RGraphQL integration and compatibility
 
 `rporea::RGraphQL` と `rporea::persisted_queries` は RPoem と同じ実装です。アプリケーションが登録処理を呼び出す必要があります。
